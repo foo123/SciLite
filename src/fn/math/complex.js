@@ -1,3 +1,4 @@
+// complex arithmetic and complex interval arithmetic
 complex = function complex(re, im, type) {
     var self = this;
     if (!is_instance(self, complex)) return new complex(re, im, type);
@@ -8,12 +9,14 @@ complex = function complex(re, im, type) {
     }
     else
     {
-        im = im || O;
+        im = im || 0;
+        if (is_interval(re) && !is_interval(im)) im = new interval(im);
+        else if (is_interval(im) && !is_interval(re)) re = new interval(re);
         if ('polar' === type)
         {
-            self._rho = realMath.abs(re);
-            self.re = n_mul(self._rho, realMath.cos(im));
-            self.im = n_mul(self._rho, realMath.sin(im));
+            self._rho = scalas_abs(re);
+            self.re = scalar_mul(self._rho, fn.cos(im));
+            self.im = scalar_mul(self._rho, fn.sin(im));
         }
         else
         {
@@ -32,10 +35,21 @@ complex.prototype = {
     _sgn: null,
     _str: null,
     abs: function(sq) {
-        var self = this;
+        var self = this, a, b, c, d;
         if (null == self._rho)
         {
-            self._rho = n_hypot(self.re, self.im);
+            if (is_interval(self.re))
+            {
+                a = n_hypot(self.re.lo, self.im.lo);
+                b = n_hypot(self.re.hi, self.im.hi);
+                c = n_hypot(self.re.lo, self.im.hi);
+                d = n_hypot(self.re.hi, self.im.lo);
+                self._rho = new interval(min([a,b,c,d]), max([a,b,c,d]));
+            }
+            else
+            {
+                self._rho = n_hypot(self.re, self.im);
+            }
         }
         return self._rho;
 
@@ -44,16 +58,27 @@ complex.prototype = {
         var self = this;
         if (null == self._rho2)
         {
-            self._rho2 = n_pow(self.abs(), two);
+            self._rho2 = scalar_pow(self.abs(), two);
         }
         return self._rho2;
 
     },
     angle: function() {
-        var self = this;
+        var self = this, a, b, c, d;
         if (null == self._theta)
         {
-            self._theta = /*n_eq(self.re, O) ? __((n_lt(self.im, O) ? -1 : 1)*pi/2) :*/ realMath.atan2(self.im, self.re);
+            if (is_interval(self.re))
+            {
+                a = realMath.atan2(self.im.lo, self.re.lo);
+                b = realMath.atan2(self.im.hi, self.re.hi);
+                c = realMath.atan2(self.im.lo, self.re.hi);
+                d = realMath.atan2(self.im.hi, self.re.lo);
+                self._theta = new interval(min([a,b,c,d]), max([a,b,c,d]));
+            }
+            else
+            {
+                self._theta = /*n_eq(self.re, O) ? __((n_lt(self.im, O) ? -1 : 1)*pi/2) :*/ realMath.atan2(self.im, self.re);
+            }
         }
         return self._theta;
     },
@@ -61,106 +86,127 @@ complex.prototype = {
         var self = this;
         if (null == self._sgn)
         {
-            self._sgn = !n_eq(self.im, O) ? self.div(self.abs())/*new complex(realMath.cos(self.angle()), realMath.sin(self.angle()))*/ : realMath.sign(self.re);
+            if (is_interval(self.re))
+            {
+                self._sgn = new complex(self.re.sign(), self.im.sign());
+            }
+            else
+            {
+                self._sgn = !n_eq(self.im, O) ? self.div(self.abs())/*new complex(realMath.cos(self.angle()), realMath.sin(self.angle()))*/ : realMath.sign(self.re);
+            }
             if (is_complex(self._sgn)) self._sgn._sgn = self._sgn;
         }
         return self._sgn;
     },
+    mid: function() {
+        return new complex(scalar_mid(this.re), scalar_mid(this.im));
+    },
+    range: function() {
+        return new complex(scalar_range(this.re), scalar_range(this.im));
+    },
     add: function(other) {
         var self = this;
-        if (is_num(other))
+        if (is_num(other) || is_interval(other))
         {
-            return new complex(n_add(self.re, other), self.im);
+            return new complex(scalar_add(self.re, other), self.im);
         }
         else
         {
-            return new complex(n_add(self.re, other.re), n_add(self.im, other.im));
+            return new complex(scalar_add(self.re, other.re), scalar_add(self.im, other.im));
         }
     },
     sub: function(other) {
         var self = this;
-        if (is_num(other))
+        if (is_num(other) || is_interval(other))
         {
-            return new complex(n_sub(self.re, other), self.im);
+            return new complex(scalar_sub(self.re, other), self.im);
         }
         else
         {
-            return new complex(n_sub(self.re, other.re), n_sub(self.im, other.im));
+            return new complex(scalar_sub(self.re, other.re), scalar_sub(self.im, other.im));
         }
     },
     mul: function(other) {
         var self = this;
-        if (is_num(other))
+        if (is_num(other) || is_interval(other))
         {
-            return new complex(n_eq(self.re, O) ? O : n_mul(self.re, other), n_eq(self.im, O) ? O : n_mul(self.im, other));
+            return new complex(eq(self.re, O) ? O : scalar_mul(self.re, other), eq(self.im, O) ? O : scalar_mul(self.im, other));
         }
         else
         {
             // fast complex multiplication
             var x1 = self.re, x2 = other.re,
                 y1 = self.im, y2 = other.im,
-                k1 = n_mul(x1, n_add(x2, y2)),
-                k2 = n_mul(y2, n_add(x1, y1)),
-                k3 = n_mul(x2, n_sub(y1, x1));
-            return new complex(n_sub(k1, k2), n_add(k1, k3));
+                k1 = scalar_mul(x1, scalar_add(x2, y2)),
+                k2 = scalar_mul(y2, scalar_add(x1, y1)),
+                k3 = scalar_mul(x2, scalar_sub(y1, x1));
+            return new complex(scalar_sub(k1, k2), scalar_add(k1, k3));
         }
     },
     div: function(other) {
         var self = this;
-        if (is_num(other))
+        if (is_num(other) || is_interval(other))
         {
-            return new complex(n_eq(self.re, O) ? O : n_div(self.re, other), n_eq(self.im, O) ? O : n_div(self.im, other));
+            return new complex(eq(self.re, O) ? O : scalar_div(self.re, other), eq(self.im, O) ? O : scalar_div(self.im, other));
         }
         else
         {
             // fast complex multiplication for inverse
             var m = other.norm2(),
                 x1 = self.re,
-                x2 = n_div(other.re, m),
+                x2 = scalar_div(other.re, m),
                 y1 = self.im,
-                y2 = n_neg(n_div(other.im, m)),
-                k1 = n_mul(x1, n_add(x2, y2)),
-                k2 = n_mul(y2, n_add(x1, y1)),
-                k3 = n_mul(x2, n_sub(y1, x1));
-            return new complex(n_sub(k1, k2), n_add(k1, k3));
+                y2 = scalar_neg(scalar_div(other.im, m)),
+                k1 = scalar_mul(x1, scalar_add(x2, y2)),
+                k2 = scalar_mul(y2, scalar_add(x1, y1)),
+                k3 = scalar_mul(x2, scalar_sub(y1, x1));
+            return new complex(scalar_sub(k1, k2), scalar_add(k1, k3));
         }
     },
     pow: function(other) {
-        var self = this, invother;
+        var self = this;
         if (is_nan(other))
         {
             return nan;
         }
-        if (is_num(other))
+        if (is_num(other) || is_interval(other))
         {
-            return new complex(n_pow(self.abs(), other), n_mul(self.angle(), other), 'polar');
+            return new complex(scalar_pow(self.abs(), other), scalar_mul(self.angle(), other), 'polar');
         }
         if (is_complex(other))
         {
             var rho = self.abs(), theta = self.angle();
-            return (new complex(n_pow(rho, other.re), n_mul(other.im, realMath.log(rho)), 'polar')).mul(new complex(realMath.exp(n_neg(n_mul(other.im, theta))), n_mul(theta, other.re), 'polar'));
+            return (new complex(scalar_pow(rho, other.re), scalar_mul(other.im, fn.log(rho)), 'polar')).mul(new complex(fn.exp(scalar_neg(scalar_mul(other.im, theta))), scalar_mul(theta, other.re), 'polar'));
         }
     },
     neg: function() {
-        return new complex(n_neg(this.re), n_neg(this.im));
+        return new complex(scalar_neg(this.re), scalar_neg(this.im));
     },
     conj: function() {
-        return new complex(this.re, n_neg(this.im));
+        return new complex(this.re, scalar_neg(this.im));
     },
     inv: function() {
         var self = this, m = self.norm2();
-        return new complex(n_div(self.re, m), n_neg(n_div(self.im, m)));
+        return new complex(scalar_div(self.re, m), scalar_neg(scalar_div(self.im, m)));
     },
     toString: function() {
         var self = this;
         if (null == self._str)
         {
-            self._str = num2str(self.re) + (n_lt(self.im, O) ? ' - ' : ' + ') + num2str(realMath.abs(self.im))+'i';
+            if (is_interval(self.re))
+            {
+                self._str = String(self.re) + ' + ' + String(self.im)+'i';
+            }
+            else
+            {
+                self._str = num2str(self.re) + (n_lt(self.im, O) ? ' - ' : ' + ') + num2str(realMath.abs(self.im))+'i';
+            }
         }
         return self._str;
     },
     valueOf: function() {
-        return _(this.re);
+        var re = this.re;
+        return is_interval(re) ? re.valueOf() : _(re);
     }
 };
 i = new complex(O, I);
@@ -179,28 +225,28 @@ function zcos(side, hypotenuse)
 
 complexMath = {
     floor: function(z) {
-        return new complex(realMath.floor(z.re), realMath.floor(z.im));
+        return new complex(fn.floor(z.re), fn.floor(z.im));
     },
     ceil: function(z) {
-        return new complex(realMath.ceil(z.re), realMath.ceil(z.im));
+        return new complex(fn.ceil(z.re), fn.ceil(z.im));
     },
     round: function(z) {
-        return new complex(realMath.round(z.re), realMath.round(z.im));
+        return new complex(fn.round(z.re), fn.round(z.im));
     },
     fix: function(z) {
-        return new complex(realMath.fix(z.re), realMath.fix(z.im));
+        return new complex(fn.fix(z.re), fn.fix(z.im));
     },
     sign: function(z) {
         return z.sign();
     },
     sqrt: function(z) {
-        return new complex(realMath.sqrt(z.abs()), n_div(z.angle(), two), 'polar');
+        return new complex(fn.sqrt(z.abs()), scalar_div(z.angle(), two), 'polar');
     },
     exp: function(z) {
         return ze.pow(z);
     },
     log: function(z) {
-        return new complex(realMath.log(z.abs()), z.angle());
+        return new complex(fn.log(z.abs()), z.angle());
     },
     log10: function(z) {
         return complexMath.log(z).div(log_10);
@@ -209,19 +255,19 @@ complexMath = {
         return complexMath.log(z).div(log_2);
     },
     sin: function(z) {
-      return new complex(n_mul(realMath.sin(z.re), realMath.cosh(z.im)), n_mul(realMath.cos(z.re), realMath.sinh(z.im)));
+      return new complex(scalar_mul(fn.sin(z.re), fn.cosh(z.im)), scalar_mul(fn.cos(z.re), fn.sinh(z.im)));
     },
     cos: function(z) {
-      return new complex(n_mul(realMath.cos(z.re), realMath.cosh(z.im)), n_neg(n_mul(realMath.sin(z.re), realMath.sinh(z.im))));
+      return new complex(scalar_mul(fn.cos(z.re), fn.cosh(z.im)), scalar_neg(scalar_mul(fn.sin(z.re), fn.sinh(z.im))));
     },
     tan: function(z) {
         return complexMath.sin(z).div(complexMath.cos(z));
     },
     sinh: function(z) {
-      return new complex(n_mul(realMath.sinh(z.re), realMath.cos(z.im)), n_mul(realMath.cosh(z.re), realMath.sin(z.im)));
+      return new complex(scalar_mul(fn.sinh(z.re), fn.cos(z.im)), scalar_mul(fn.cosh(z.re), fn.sin(z.im)));
     },
     cosh: function(z) {
-      return new complex(n_mul(realMath.cosh(z.re), realMath.cos(z.im)), n_mul(realMath.sinh(z.re), realMath.sin(z.im)));
+      return new complex(scalar_mul(fn.cosh(z.re), fn.cos(z.im)), scalar_mul(fn.sinh(z.re), fn.sin(z.im)));
     },
     tanh: function(z) {
         return complexMath.sinh(z).div(complexMath.cosh(z));
@@ -246,36 +292,26 @@ complexMath = {
     }
 };
 $_.complexMath = complexMath;
-fn.complex = complex;
+$_.complex = complex;
+fn.complex = function(re, im, type) {
+    re = re || 0; im = im || 0;
+    if (!((is_num(re) || is_interval(re)) && (is_num(im) || is_interval(im)))) not_supported("complex");
+    return new complex(re, im, type);
+};
 
-(['floor','ceil','round','fix','sign','exp','log','log10','log2','sin','cos','tan','sinh','cosh','tanh','asin','acos','atan','asinh','acosh','atanh']).forEach(function(f) {
-    fn[f] = complexMath[f] ? function(x) {
-        return apply(function(x) {
-            return is_complex(x) ? complexMath[f](x) : realMath[f](x);
-        }, x, true);
-    } : function(x) {
-        return apply(function(x) {
-            return realMath[f](x);
-        }, x, false);
-    };
-});
-fn.sqrt = function(x) {
-    return apply(function(x) {
-        return is_complex(x) ? complexMath.sqrt(x) : (n_gt(O, x) ? new complex(O, realMath.sqrt(n_neg(x))) : realMath.sqrt(x));
-    }, x, true);
-};
-fn.atan2 = function(y, x) {
-    return apply2(function(y, x) {
-        return realMath.atan2(y, x);
-    }, y, x, false);
-};
-(['sqrt','pow','log']).forEach(function(f) {
-    fn['real'+f] = function(x) {
-        return apply(function(x) {
-            x = realify(x);
-            if (is_complex(x)) not_supported("real"+f);
-            var y = realMath[f](x);
-            return is_nan(y) || !is_real(y) ? not_supported("real"+f) : y;
-        }, x, true);
-    };
+(['floor','ceil','round','fix','sign','exp','log','log10','log2','sin','cos','tan','sinh','cosh','tanh','asin','acos','atan','asinh','acosh','atanh','sqrt']).forEach(function(f) {
+    if (complexMath[f])
+    {
+        fn[f] = (function(fn_f) {
+            return 'sqrt' === f ? function(x) {
+                return apply(function(x) {
+                    return is_complex(x) ? complexMath.sqrt(x) : (!is_interval(x) && n_gt(O, x) ? new complex(O, fn_f(n_neg(x))) : fn_f(x));
+                }, x, true);
+            } : function(x) {
+                return apply(function(x) {
+                    return is_complex(x) ? complexMath[f](x) : fn_f(x);
+                }, x, true);
+            };
+        })(fn[f] || realMath[f]);
+    }
 });

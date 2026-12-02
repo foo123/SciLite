@@ -168,6 +168,11 @@ function is_real(x)
     return (iscomplex && n_eq(O, x.im)) || !iscomplex;
 }
 $_.is_real = is_real;
+function is_interval(x)
+{
+    return (null != interval) && (x instanceof interval);
+}
+$_.is_interval = is_interval;
 function is_scalar(x, strict)
 {
     if (is_number(x) || is_complex(x) || is_decimal(x)) return true;
@@ -179,16 +184,20 @@ function is_scalar(x, strict)
     return false;
 }
 $_.is_scalar = is_scalar;
+function is_scalar_or_interval(x)
+{
+    return is_number(x) || is_complex(x) || is_interval(x) || is_decimal(x) ? true : false;
+}
 function is_vector(x, no_cell)
 {
     if ((null != x) && x.$scilitecell$) return false === no_cell ? (1 === x.$scilitecell$.length) : false;
-    return is_array(x) && is_scalar(x[0]);
+    return is_array(x) && is_scalar_or_interval(x[0]);
 }
 $_.is_vector = is_vector;
 function is_matrix(x, no_cell)
 {
     if ((null != x) && x.$scilitecell$) return false === no_cell ? (2 === x.$scilitecell$.length) : false;
-    return is_array(x) && is_array(x[0]) && is_scalar(x[0][0]);
+    return is_array(x) && is_array(x[0]) && is_scalar_or_interval(x[0][0]);
 }
 $_.is_matrix = is_matrix;
 function is_cell(x)
@@ -227,7 +236,7 @@ function data_type(x)
     {
         return 'string';
     }
-    else if (is_scalar(x) || is_nan(x))
+    else if (is_scalar_or_interval(x) || is_nan(x))
     {
         return 'numeric';
     }
@@ -247,7 +256,7 @@ function check_type(type, j, res)
        {
            if (is_array(res)) type[j] = "c";
            else if (is_string(res)) type[j] = "" === typej || "s" === typej ? "s" : "c";
-           else if (is_scalar(res)) type[j] = "" === typej || "n" === typej ? "n" : "c";
+           else if (is_scalar_or_interval(res)) type[j] = "" === typej || "n" === typej ? "n" : "c";
            else type[j] = "c";
        }
    }
@@ -535,6 +544,10 @@ function sca(x, real)
     {
         return real ? x.re : x;
     }
+    else if (is_interval(x))
+    {
+        return x.lo;
+    }
     else if (is_vector(x, false) && (1 === x.length))
     {
         return sca(x[0], real);
@@ -657,6 +670,11 @@ function apply(f, x, iscomplex)
     {
         if (iscomplex) return f(x);
         else if (n_eq(x.im, O)) return f(x.re);
+    }
+    if (is_interval(x))
+    {
+        if (iscomplex) return f(x);
+        else return f(x.lo);
     }
     if (is_array(x))
     {
@@ -1206,7 +1224,7 @@ function num2str(x)
         var absx = scalar_abs(x);
         x = n_lt(absx, 1e-12) || n_gt(absx, 1e-5) ? (x.toFixed(4).replace(/\.0{4}$/, '')) : String(x);
     }
-    else if (is_complex(x))
+    else if (is_complex(x) || is_interval(x))
     {
         x = String(x);
     }
@@ -1254,9 +1272,9 @@ function texify(x)
     {
         x = ([eps,realmax,realmin,intmax,intmin]).reduce(function(v, c) {return v || n_eq(x, c);}, false) ? (String(x).split('e').join('\\text{e}')) : (num2str(x).split('e').join('\\text{e}').split('nan').join('\\text{nan}').split('inf').join('\\text{inf}'));
     }
-    else if (is_complex(x))
+    else if (is_complex(x)|| is_interval(x))
     {
-        x = String(x).split('e').join('\\text{e}').split('nan').join('\\text{nan}').split('inf').join('\\text{inf}');
+        x = String(x).split('e').join('\\text{e}').split('nan').join('\\text{nan}').split('inf').join('\\text{inf}').split('[').join('\\left[').split(']').join('\\right]');
     }
     else if (is_2d(x))
     {
@@ -1360,7 +1378,7 @@ function stringify(x)
     {
         x = ([eps,realmax,realmin,intmax,intmin]).reduce(function(v, c) {return v || n_eq(x, c);}, false) ? String(x) : num2str(x);
     }
-    else if (is_complex(x))
+    else if (is_complex(x) || is_interval(x))
     {
         x = String(x);
     }

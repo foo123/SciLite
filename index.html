@@ -443,6 +443,7 @@ window.MathJax = {
 <label for="arbitrary_precision" class="checkbox"><input type="checkbox" id="arbitrary_precision" value="arbitrary_precision" /><span></span></label>&nbsp;&nbsp;<label for="arbitrary_precision">Use Arbitrary Precision</label>
 <br>
 <a href="#" aria-label="run numbers example" onclick="return runExample('numbers');">Numbers</a>
+• <a href="#" aria-label="run intervals example" onclick="return runExample('intervals');">Intervals</a>
 • <a href="#" aria-label="run strings example" onclick="return runExample('strings');">Strings</a>
 <br>
 <a href="#" aria-label="run functions example" onclick="return runExample('functions');">Functions</a>
@@ -565,6 +566,24 @@ function init($)
                 'realmin',
                 'intmax',
                 'intmin'
+                ]);
+            break;
+            case 'intervals':
+                return run_session([
+                '% real and complex intervals',
+                'x = interval(1, 2)',
+                'y = interval(1, 3)',
+                'z = x+y',
+                'z-x',
+                'x-z',
+                'z = x*y',
+                'z/x',
+                'x-interval(1, 2)',
+                'x-x',
+                'z = interval(-1, 1)',
+                'z*interval(-1, 1)',
+                'z*z',
+                'z^2'
                 ]);
             break;
             case 'strings':

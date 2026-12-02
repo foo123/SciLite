@@ -146,7 +146,7 @@ function eq(a, b)
     if (is_string(a))
     {
         if (is_string(b)) return a === b ? 1 : 0;
-        else if (is_scalar(b)) return a === String(b) ? 1 : 0;
+        else if (is_scalar_or_interval(b)) return a === String(b) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return eq(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return eq(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return eq(a, bi);});
@@ -155,7 +155,18 @@ function eq(a, b)
     {
         if (is_string(b)) return String(a) === b ? 1 : 0;
         else if (is_num(b)) return n_eq(a, b) ? 1 : 0;
-        else if (is_complex(b)) return n_eq(b.re, a) && n_eq(b.im, O) ? 1 : 0;
+        else if (is_interval(b)) return n_eq(b.lo, a) && n_eq(b.hi, a) ? 1 : 0;
+        else if (is_complex(b)) return eq(b.re, a) && eq(b.im, O) ? 1 : 0;
+        else if (is_vector(b)) return b.map(function(bi) {return eq(a, bi);});
+        else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return eq(a, b[i][j]);});
+        else if (is_nd(b)) return b.map(function(bi) {return eq(a, bi);});
+    }
+    else if (is_interval(a))
+    {
+        if (is_string(b)) return String(a) === b ? 1 : 0;
+        else if (is_num(b)) return n_eq(a.lo, b) && n_eq(a.hi, b) ? 1 : 0;
+        else if (is_interval(b)) return n_eq(a.lo, b.lo) && n_eq(a.hi, b.hi) ? 1 : 0;
+        else if (is_complex(b)) return eq(b.re, a) && eq(b.im, O) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return eq(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return eq(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return eq(a, bi);});
@@ -163,15 +174,16 @@ function eq(a, b)
     else if (is_complex(a))
     {
         if (is_string(b)) return String(a) === b ? 1 : 0;
-        else if (is_num(b)) return n_eq(a.re, b) && n_eq(a.im, O) ? 1 : 0;
-        else if (is_complex(b)) return n_eq(a.re, b.re) && n_eq(a.im, b.im) ? 1 : 0;
+        else if (is_num(b)) return eq(a.re, b) && eq(a.im, O) ? 1 : 0;
+        else if (is_interval(b)) return eq(a.re, b) && eq(a.im, O) ? 1 : 0;
+        else if (is_complex(b)) return eq(a.re, b.re) && eq(a.im, b.im) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return eq(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return eq(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return eq(a, bi);});
     }
     else if (is_vector(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return eq(ai, b);});
         }
@@ -193,7 +205,7 @@ function eq(a, b)
     }
     else if (is_matrix(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return matrix(ROWS(a), COLS(a), function(i, j) {return eq(a[i][j], b);});
         }
@@ -215,7 +227,7 @@ function eq(a, b)
     }
     else if (is_nd(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return eq(ai, b);});
         }
@@ -243,7 +255,7 @@ function ne(a, b)
     if (is_string(a))
     {
         if (is_string(b)) return a === b ? 0 : 1;
-        else if (is_scalar(b)) return a === String(b) ? 0 : 1;
+        else if (is_scalar_or_interval(b)) return a === String(b) ? 0 : 1;
         else if (is_vector(b)) return b.map(function(bi) {return ne(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return ne(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return ne(a, bi);});
@@ -252,7 +264,18 @@ function ne(a, b)
     {
         if (is_string(b)) return String(a) === b ? 0 : 1;
         else if (is_num(b)) return n_eq(a, b) ? 0 : 1;
-        else if (is_complex(b)) return n_eq(b.re, a) && n_eq(b.im, O) ? 0 : 1;
+        else if (is_interval(b)) return n_eq(b.lo, a) && n_eq(b.hi, a) ? 0 : 1;
+        else if (is_complex(b)) return eq(b.re, a) && eq(b.im, O) ? 0 : 1;
+        else if (is_vector(b)) return b.map(function(bi) {return ne(a, bi);});
+        else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return ne(a, b[i][j]);});
+        else if (is_nd(b)) return b.map(function(bi) {return ne(a, bi);});
+    }
+    else if (is_interval(a))
+    {
+        if (is_string(b)) return String(a) === b ? 0 : 1;
+        else if (is_num(b)) return n_eq(a.lo, b) && n_eq(a.hi, b) ? 0 : 1;
+        else if (is_interval(b)) return n_eq(a.lo, b.lo) && n_eq(a.hi, b.hi) ? 0 : 1;
+        else if (is_complex(b)) return eq(b.re, a) && eq(b.im, O) ? 0 : 1;
         else if (is_vector(b)) return b.map(function(bi) {return ne(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return ne(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return ne(a, bi);});
@@ -260,15 +283,16 @@ function ne(a, b)
     else if (is_complex(a))
     {
         if (is_string(b)) return String(a) === b ? 0 : 1;
-        else if (is_num(b)) return n_eq(a.re, b) && n_eq(a.im, O) ? 0 : 1;
-        else if (is_complex(b)) return n_eq(a.re, b.re) && n_eq(a.im, b.im) ? 0 : 1;
+        else if (is_num(b)) return eq(a.re, b) && eq(a.im, O) ? 0 : 1;
+        else if (is_interval(b)) return eq(a.re, b) && eq(a.im, O) ? 0 : 1;
+        else if (is_complex(b)) return eq(a.re, b.re) && eq(a.im, b.im) ? 0 : 1;
         else if (is_vector(b)) return b.map(function(bi) {return ne(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return ne(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return ne(a, bi);});
     }
     else if (is_vector(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return ne(ai, b);});
         }
@@ -290,7 +314,7 @@ function ne(a, b)
     }
     else if (is_matrix(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return matrix(ROWS(a), COLS(a), function(i, j) {return ne(a[i][j], b);});
         }
@@ -312,7 +336,7 @@ function ne(a, b)
     }
     else if (is_nd(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return ne(ai, b);});
         }
@@ -340,7 +364,7 @@ function lt(a, b)
     if (is_string(a))
     {
         if (is_string(b)) return a < b ? 1 : 0;
-        else if (is_scalar(b)) return a < String(b) ? 1 : 0;
+        else if (is_scalar_or_interval(b)) return a < String(b) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return lt(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return lt(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return lt(a, bi);});
@@ -349,7 +373,7 @@ function lt(a, b)
     {
         if (is_string(b)) return String(a) < b ? 1 : 0;
         else if (is_num(b)) return n_lt(a, b) ? 1 : 0;
-        else if (is_complex(b)) return n_lt(b.re, a) && n_eq(b.im, O) ? 1 : 0;
+        else if (is_complex(b)) return lt(b.re, a) && eq(b.im, O) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return lt(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return lt(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return lt(a, bi);});
@@ -357,15 +381,15 @@ function lt(a, b)
     else if (is_complex(a))
     {
         if (is_string(b)) return String(a) < b ? 1 : 0;
-        else if (is_num(b)) return n_lt(a.re, b) && n_eq(a.im, O) ? 1 : 0;
-        else if (is_complex(b)) return (n_lt(a.re, b.re) && n_eq(a.im, O) && n_eq(b.im, O)) || (n_lt(a.im, b.im) && n_eq(a.re, O) && n_eq(b.re, O)) ? 1 : 0;
+        else if (is_num(b)) return lt(a.re, b) && eq(a.im, O) ? 1 : 0;
+        else if (is_complex(b)) return (lt(a.re, b.re) && eq(a.im, O) && eq(b.im, O)) || (lt(a.im, b.im) && eq(a.re, O) && eq(b.re, O)) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return lt(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return lt(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return lt(a, bi);});
     }
     else if (is_vector(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return lt(ai, b);});
         }
@@ -387,7 +411,7 @@ function lt(a, b)
     }
     else if (is_matrix(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return matrix(ROWS(a), COLS(a), function(i, j) {return lt(a[i][j], b);});
         }
@@ -409,7 +433,7 @@ function lt(a, b)
     }
     else if (is_nd(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return lt(ai, b);});
         }
@@ -437,7 +461,7 @@ function gt(a, b)
     if (is_string(a))
     {
         if (is_string(b)) return a > b ? 1 : 0;
-        else if (is_scalar(b)) return a > String(b) ? 1 : 0;
+        else if (is_scalar_or_interval(b)) return a > String(b) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return gt(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return gt(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return gt(a, bi);});
@@ -446,7 +470,7 @@ function gt(a, b)
     {
         if (is_string(b)) return String(a) > b ? 1 : 0;
         else if (is_num(b)) return n_gt(a, b) ? 1 : 0;
-        else if (is_complex(b)) return n_gt(b.re, a) && n_eq(b.im, O) ? 1 : 0;
+        else if (is_complex(b)) return gt(b.re, a) && eq(b.im, O) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return gt(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return gt(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return gt(a, bi);});
@@ -454,15 +478,15 @@ function gt(a, b)
     else if (is_complex(a))
     {
         if (is_string(b)) return String(a) > b ? 1 : 0;
-        else if (is_num(b)) return n_gt(a.re, b) && n_eq(a.im, O) ? 1 : 0;
-        else if (is_complex(b)) return (n_gt(a.re, b.re) && n_eq(a.im, O) && n_eq(b.im, O)) || (n_gt(a.im, b.im) && n_eq(a.re, O) && n_eq(b.re, O)) ? 1 : 0;
+        else if (is_num(b)) return gt(a.re, b) && eq(a.im, O) ? 1 : 0;
+        else if (is_complex(b)) return (gt(a.re, b.re) && eq(a.im, O) && eq(b.im, O)) || (gt(a.im, b.im) && eq(a.re, O) && eq(b.re, O)) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return gt(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return gt(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return gt(a, bi);});
     }
     else if (is_vector(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return gt(ai, b);});
         }
@@ -484,7 +508,7 @@ function gt(a, b)
     }
     else if (is_matrix(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return matrix(ROWS(a), COLS(a), function(i, j) {return gt(a[i][j], b);});
         }
@@ -506,7 +530,7 @@ function gt(a, b)
     }
     else if (is_nd(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return gt(ai, b);});
         }
@@ -534,7 +558,7 @@ function le(a, b)
     if (is_string(a))
     {
         if (is_string(b)) return a <= b ? 1 : 0;
-        else if (is_scalar(b)) return a <= String(b) ? 1 : 0;
+        else if (is_scalar_or_interval(b)) return a <= String(b) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return le(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return le(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return le(a, bi);});
@@ -543,7 +567,7 @@ function le(a, b)
     {
         if (is_string(b)) return String(a) <= b ? 1 : 0;
         else if (is_num(b)) return n_le(a, b) ? 1 : 0;
-        else if (is_complex(b)) return n_le(b.re, a) && n_eq(b.im, O) ? 1 : 0;
+        else if (is_complex(b)) return le(b.re, a) && eq(b.im, O) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return le(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return le(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return le(a, bi);});
@@ -551,15 +575,15 @@ function le(a, b)
     else if (is_complex(a))
     {
         if (is_string(b)) return String(a) <= b ? 1 : 0;
-        else if (is_num(b)) return n_le(a.re, b) && n_eq(a.im, O) ? 1 : 0;
-        else if (is_complex(b)) return (n_le(a.re, b.re) && n_eq(a.im, O) && n_eq(b.im, O)) || (n_le(a.im, b.im) && n_eq(a.re, O) && n_eq(b.re, O)) ? 1 : 0;
+        else if (is_num(b)) return le(a.re, b) && eq(a.im, O) ? 1 : 0;
+        else if (is_complex(b)) return (le(a.re, b.re) && eq(a.im, O) && eq(b.im, O)) || (le(a.im, b.im) && eq(a.re, O) && eq(b.re, O)) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return le(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return le(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return le(a, bi);});
     }
     else if (is_vector(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return le(ai, b);});
         }
@@ -581,7 +605,7 @@ function le(a, b)
     }
     else if (is_matrix(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return matrix(ROWS(a), COLS(a), function(i, j) {return le(a[i][j], b);});
         }
@@ -603,7 +627,7 @@ function le(a, b)
     }
     else if (is_nd(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return le(ai, b);});
         }
@@ -631,7 +655,7 @@ function ge(a, b)
     if (is_string(a))
     {
         if (is_string(b)) return a >= b ? 1 : 0;
-        else if (is_scalar(b)) return a >= String(b) ? 1 : 0;
+        else if (is_scalar_or_interval(b)) return a >= String(b) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return ge(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return ge(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return ge(a, bi);});
@@ -640,7 +664,7 @@ function ge(a, b)
     {
         if (is_string(b)) return String(a) >= b ? 1 : 0;
         else if (is_num(b)) return n_ge(a, b) ? 1 : 0;
-        else if (is_complex(b)) return n_ge(b.re, a) && n_eq(b.im, O) ? 1 : 0;
+        else if (is_complex(b)) return ge(b.re, a) && eq(b.im, O) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return ge(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return ge(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return ge(a, bi);});
@@ -648,15 +672,15 @@ function ge(a, b)
     else if (is_complex(a))
     {
         if (is_string(b)) return String(a) >= b ? 1 : 0;
-        else if (is_num(b)) return n_ge(a.re, b) && n_eq(a.im, O) ? 1 : 0;
-        else if (is_complex(b)) return (n_ge(a.re, b.re) && n_eq(a.im, O) && n_eq(b.im, O)) || (n_ge(a.im, b.im) && n_eq(a.re, O) && n_eq(b.re, O)) ? 1 : 0;
+        else if (is_num(b)) return ge(a.re, b) && eq(a.im, O) ? 1 : 0;
+        else if (is_complex(b)) return (ge(a.re, b.re) && eq(a.im, O) && eq(b.im, O)) || (ge(a.im, b.im) && eq(a.re, O) && eq(b.re, O)) ? 1 : 0;
         else if (is_vector(b)) return b.map(function(bi) {return ge(a, bi);});
         else if (is_matrix(b)) return matrix(ROWS(b), COLS(b), function(i, j) {return ge(a, b[i][j]);});
         else if (is_nd(b)) return b.map(function(bi) {return ge(a, bi);});
     }
     else if (is_vector(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return ge(ai, b);});
         }
@@ -678,7 +702,7 @@ function ge(a, b)
     }
     else if (is_matrix(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return matrix(ROWS(a), COLS(a), function(i, j) {return ge(a[i][j], b);});
         }
@@ -700,7 +724,7 @@ function ge(a, b)
     }
     else if (is_nd(a))
     {
-        if (is_string(b) || is_scalar(b))
+        if (is_string(b) || is_scalar_or_interval(b))
         {
             return a.map(function(ai) {return ge(ai, b);});
         }
@@ -725,59 +749,68 @@ function ge(a, b)
 $_.ge = ge;
 function scalar_sign(x)
 {
-    return is_complex(x) ? x.sign() : realMath.sign(x);
+    return is_interval(x) ? x.sign() : (is_complex(x) ? x.sign() : realMath.sign(x));
 }
 $_.ssign = scalar_sign;
 function scalar_add(a, b)
 {
     if (is_num(a) && is_num(b)) return n_add(a, b);
-    else if (is_complex(a) && is_scalar(b)) return a.add(b);
-    else if (is_complex(b) && is_scalar(a)) return b.add(a);
+    else if (is_complex(a) && is_scalar_or_interval(b)) return a.add(b);
+    else if (is_complex(b) && is_scalar_or_interval(a)) return b.add(a);
+    else if (is_interval(a) && is_scalar_or_interval(b)) return a.add(b);
+    else if (is_interval(b) && is_scalar_or_interval(a)) return b.add(a);
     return nan;
 }
 $_.sadd = scalar_add;
 function scalar_sub(a, b)
 {
     if (is_num(a) && is_num(b)) return n_sub(a, b);
-    else if (is_complex(a) && is_scalar(b)) return a.sub(b);
-    else if (is_complex(b) && is_scalar(a)) return b.neg().add(a);
+    else if (is_complex(a) && is_scalar_or_interval(b)) return a.sub(b);
+    else if (is_complex(b) && is_scalar_or_interval(a)) return b.neg().add(a);
+    else if (is_interval(a) && is_scalar_or_interval(b)) return a.sub(b);
+    else if (is_interval(b) && is_scalar_or_interval(a)) return b.neg().add(a);
     return nan;
 }
 $_.ssub = scalar_sub;
 function scalar_mul(a, b)
 {
     if (is_num(a) && is_num(b)) return n_mul(a, b);
-    else if (is_complex(a) && is_scalar(b)) return a.mul(b);
-    else if (is_complex(b) && is_scalar(a)) return b.mul(a);
+    else if (is_complex(a) && is_scalar_or_interval(b)) return a.mul(b);
+    else if (is_complex(b) && is_scalar_or_interval(a)) return b.mul(a);
+    else if (is_interval(a) && is_scalar_or_interval(b)) return a.mul(b);
+    else if (is_interval(b) && is_scalar_or_interval(a)) return b.mul(a);
     return nan;
 }
 $_.smul = scalar_mul;
 function scalar_div(a, b)
 {
     if (is_num(a) && is_num(b)) return n_div(a, b);
-    else if (is_complex(a) && is_scalar(b)) return a.div(b);
-    else if (is_complex(b) && is_scalar(a)) return b.inv().mul(a);
+    else if (is_complex(a) && is_scalar_or_interval(b)) return a.div(b);
+    else if (is_complex(b) && is_scalar_or_interval(a)) return b.inv().mul(a);
+    else if (is_interval(a) && is_scalar_or_interval(b)) return a.div(b);
+    else if (is_interval(b) && is_scalar_or_interval(a)) return b.inv().mul(a);
     return nan;
 }
 $_.sdiv = scalar_div;
 function scalar_pow(a, b)
 {
     if (is_num(a) && is_num(b)) return n_pow(a, b);
-    else if (is_complex(a) && is_scalar(b)) return a.pow(b);
-    else if (is_complex(b) && is_scalar(a)) return (new complex(a, O)).pow(b);
+    else if (is_complex(a) && is_scalar_or_interval(b)) return a.pow(b);
+    else if (is_complex(b) && is_scalar_or_interval(a)) return (new complex(a, O)).pow(b);
+    else if (is_interval(a) && is_scalar_or_interval(b)) return a.pow(b);
     return nan;
 }
 $_.spow = scalar_pow;
 function scalar_neg(a)
 {
     if (is_num(a)) return n_neg(a);
-    else if (is_complex(a)) return a.neg();
+    else if (is_interval(a) || is_complex(a)) return a.neg();
     return nan;
 }
 $_.sneg = scalar_neg;
 function scalar_conj(a)
 {
-    if (is_num(a)) return a;
+    if (is_num(a) || is_interval(a)) return a;
     else if (is_complex(a)) return a.conj();
     return nan;
 }
@@ -785,24 +818,39 @@ $_.sconj = scalar_conj;
 function scalar_inv(a)
 {
     if (is_num(a)) return n_eq(a, O) ? inf : n_inv(a);
-    else if (is_complex(a)) return n_eq(a.abs(), O) ? new complex(inf, n_lt(a.im, O) ? inf : -inf) : a.inv();
+    else if (is_interval(a)) return a.inv();
+    else if (is_complex(a)) return eq(a.abs(), O) ? new complex(inf, lt(a.im, O) ? inf : -inf) : a.inv();
     return nan;
 }
 $_.sinv = scalar_inv;
 function scalar_abs(a)
 {
     if (is_num(a)) return realMath.abs(a);
-    else if (is_complex(a)) return a.abs();
+    else if (is_complex(a) || is_interval(a)) return a.abs();
     return nan;
 }
 $_.sabs = scalar_abs;
 function scalar_angle(a)
 {
     if (is_num(a)) return (n_lt(a, O) ? constant.pi : O);
-    else if (is_complex(a)) return a.angle();
+    else if (is_complex(a) || is_interval(a)) return a.angle();
     return nan;
 }
 $_.sangle = scalar_angle;
+function scalar_mid(a)
+{
+    if (is_interval(a) || is_complex(a)) return a.mid();
+    else if (is_scalar(a)) return a;
+    return nan;
+}
+$_.smid = scalar_mid;
+function scalar_range(a)
+{
+    if (is_interval(a) || is_complex(a)) return a.range();
+    else if (is_scalar(a)) return O;
+    return nan;
+}
+$_.srange = scalar_range;
 function add(a, b)
 {
     if (is_string(a) && is_string(b))
@@ -810,9 +858,9 @@ function add(a, b)
         // concat
         return a+b;
     }
-    else if (is_scalar(a) && is_scalar(b))
+    else if (is_scalar_or_interval(a) && is_scalar_or_interval(b))
     {
-        // scalar-scalar
+        // scalar-scalar/interval-scalar/interval-interval
         return scalar_add(a, b);
     }
     else if (is_nd(a) && is_nd(b))
@@ -875,9 +923,9 @@ function add(a, b)
 $_.add = add;
 function sub(a, b)
 {
-    if (is_scalar(a) && is_scalar(b))
+    if (is_scalar_or_interval(a) && is_scalar_or_interval(b))
     {
-        // scalar-scalar
+        // scalar-scalar/interval-scalar/interval-interval
         return scalar_sub(a, b);
     }
     else if (is_nd(a) && is_nd(b))
@@ -940,9 +988,9 @@ function sub(a, b)
 $_.sub = sub;
 function dotmul(a, b)
 {
-    if (is_scalar(a) && is_scalar(b))
+    if (is_scalar_or_interval(a) && is_scalar_or_interval(b))
     {
-        // scalar-scalar
+        // scalar-scalar/interval-scalar/interval-interval
         return scalar_mul(a, b);
     }
     else if (is_nd(a) && is_nd(b))
@@ -1006,9 +1054,9 @@ $_.dotmul = dotmul;
 fn.times = dotmul;
 function dotdiv(a, b)
 {
-    if (is_scalar(a) && is_scalar(b))
+    if (is_scalar_or_interval(a) && is_scalar_or_interval(b))
     {
-        // scalar-scalar
+        // scalar-scalar/interval-scalar/interval-interval
         return scalar_div(a, b);
     }
     else if (is_nd(a) && is_nd(b))
@@ -1071,9 +1119,9 @@ function dotdiv(a, b)
 $_.dotdiv = dotdiv;
 function dotpow(a, b)
 {
-    if (is_scalar(a) && is_scalar(b))
+    if (is_scalar_or_interval(a) && is_scalar_or_interval(b))
     {
-        // scalar-scalar
+        // scalar-scalar/interval-scalar/interval-interval
         return scalar_pow(a, b);
     }
     else if (is_nd(a) && is_nd(b))
@@ -1176,9 +1224,9 @@ function mul_tri(A, B, type)
 $_.mult = mul_tri;
 function mul(a, b)
 {
-    if (is_scalar(a) && is_scalar(b))
+    if (is_scalar_or_interval(a) && is_scalar_or_interval(b))
     {
-        // scalar-scalar
+        // scalar-scalar/interval-scalar/interval-interval
         return scalar_mul(a, b);
     }
     else if (is_matrix(a) && is_matrix(b))
@@ -1262,8 +1310,9 @@ function mul(a, b)
 $_.mul = mul;
 function pow(a, b)
 {
-    if (is_scalar(a) && is_scalar(b))
+    if (is_scalar_or_interval(a) && is_scalar_or_interval(b))
     {
+        // scalar-scalar/interval-scalar/interval-interval
         return scalar_pow(a, b);
     }
     else if (is_matrix(a) && (ROWS(a) === COLS(a)) && is_int(b))
@@ -1308,7 +1357,7 @@ fn.mpower = pow;
 
 function neg(a)
 {
-    if (is_scalar(a)) return scalar_neg(a);
+    if (is_scalar_or_interval(a)) return scalar_neg(a);
     if (is_array(a)) return a.map(neg);
     return a;
 }
