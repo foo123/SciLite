@@ -14,7 +14,7 @@ complex = function complex(re, im, type) {
         else if (is_interval(im) && !is_interval(re)) re = new interval(re);
         if ('polar' === type)
         {
-            self._rho = scalas_abs(re);
+            self._rho = scalar_abs(re);
             self.re = scalar_mul(self._rho, fn.cos(im));
             self.im = scalar_mul(self._rho, fn.sin(im));
         }
@@ -305,7 +305,9 @@ fn.complex = function(re, im, type) {
         fn[f] = (function(fn_f) {
             return 'sqrt' === f ? function(x) {
                 return apply(function(x) {
-                    return is_complex(x) ? complexMath.sqrt(x) : (!is_interval(x) && n_gt(O, x) ? new complex(O, fn_f(n_neg(x))) : fn_f(x));
+                    if (is_complex(x)) return complexMath.sqrt(x);
+                    if (is_interval(x)) return n_lt(x.lo, O) ? complexMath.sqrt(new complex(x)) : fn_f(x);
+                    return n_gt(O, x) ? new complex(O, fn_f(n_neg(x))) : fn_f(x);
                 }, x, true);
             } : function(x) {
                 return apply(function(x) {
