@@ -4,19 +4,19 @@ function norm(x, p)
     if (is_inf(p))
     {
         x = vec(x);
-        if (is_scalar(x))
+        if (is_scalar_or_interval(x))
         {
-            return scalar_abs(x);
+            return interval_sup(scalar_abs(x));
         }
         else if (is_vector(x))
         {
-            return n_lt(p, O) ? min(abs(x)) : max(abs(x));
+            return n_lt(p, O) ? min(fn.intsup(abs(x))) : max(fn.intsup(abs(x)));
         }
         else if (is_matrix(x))
         {
             if (n_gt(p, O))
             {
-                return max(sum(abs(transpose(x))));
+                return max(sum(fn.intsup(abs(transpose(x)))));
             }
         }
     }
@@ -25,24 +25,24 @@ function norm(x, p)
         x = vec(x);
         if (n_eq(p, I))
         {
-            if (is_scalar(x))
+            if (is_scalar_or_interval(x))
             {
-                return scalar_abs(x);
+                return interval_sup(scalar_abs(x));
             }
             else if (is_vector(x))
             {
-                return sum(abs(x));
+                return sum(fn.intsup(abs(x)));
             }
             else if (is_matrix(x))
             {
-                return max(sum(abs(x)));
+                return max(sum(fn.intsup(abs(x))));
             }
         }
         else if (n_eq(p, two))
         {
-            if (is_scalar(x))
+            if (is_scalar_or_interval(x))
             {
-                return scalar_abs(x);
+                return interval_sup(scalar_abs(x));
             }
             else if (is_vector(x))
             {
@@ -55,9 +55,9 @@ function norm(x, p)
         }
         else if (n_gt(p, O))
         {
-            if (is_scalar(x))
+            if (is_scalar_or_interval(x))
             {
-                return scalar_abs(x);
+                return interval_sup(scalar_abs(x));
             }
             else if (is_vector(x))
             {
@@ -70,7 +70,7 @@ function norm(x, p)
     {
         if (is_matrix(x))
         {
-            return realMath.sqrt(trace(real(mul(ctranspose(x), x))));
+            return realMath.sqrt(trace(fn.intsup(real(mul(ctranspose(x), x)))));
         }
     }
     not_supported("norm");

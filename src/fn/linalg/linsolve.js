@@ -1,7 +1,7 @@
 function linsolve(A, b, opts)
 {
     // adapted from https://github.com/foo123/Abacus
-    if (is_scalar(A) && is_scalar(b)) return scalar_div(b, A);
+    if (is_scalar_or_interval(A) && is_scalar_or_interval(b)) return scalar_div(b, A);
 
     if (!is_matrix(A)) return []; // invalid
     b = vec(b);

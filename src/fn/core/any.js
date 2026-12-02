@@ -1,6 +1,6 @@
 function any(x, check)
 {
-    if (is_scalar(x))
+    if (is_scalar_or_interval(x))
     {
         return check(x, 1, 1) ? 1 : 0;
     }

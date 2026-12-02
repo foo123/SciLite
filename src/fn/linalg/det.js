@@ -104,7 +104,7 @@ function det(A, explicit, tol)
     }
 }
 fn.det = function(A) {
-    if (is_scalar(A)) A = [[A]];
+    if (is_scalar_or_interval(A)) A = [[A]];
     if (!is_matrix(A)) not_supported("det");
     return det(A, false, eps);
 };

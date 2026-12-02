@@ -8,7 +8,7 @@ function isequal(a, b, with_nan)
     {
         return with_nan ? 1 : 0;
     }
-    else if (is_scalar(a) && is_scalar(b))
+    else if (is_scalar_or_interval(a) && is_scalar_or_interval(b))
     {
         return eq(a, b) ? 1 : 0;
     }

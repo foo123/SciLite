@@ -1,6 +1,6 @@
 function trace(x)
 {
-    if (is_scalar(x))
+    if (is_scalar_or_interval(x))
     {
         return x;
     }

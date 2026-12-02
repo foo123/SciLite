@@ -619,28 +619,33 @@ function COL(mat, j)
 }
 function _(x)
 {
-    return ("number" === typeof x) ? x : (is_decimal(x) ? (x.$valueOf()) : (is_complex(x) ? x.valueOf() : x));
+    //return ("number" === typeof x) ? x : (is_decimal(x) ? (x.$valueOf()) : (is_complex(x) ? x.valueOf() : x));
+    if (is_decimal(x)) return x.$valueOf();
+    else if (is_complex(x)) return new complex(_(x.re), _(x.im));
+    else if (is_interval(x)) return new interval(_(x.lo), _(x.hi), x.$deps);
+    return x;
 }
 function __(x)
 {
     if (null != decimal)
     {
         if ("number" === typeof x) return decimal(x);
-        else if (is_complex(x) && (("number" === typeof x.re) || ("number" === typeof x.im))) return new complex("number" === typeof x.re ? decimal(x.re) : x.re, "number" === typeof x.im ? decimal(x.im) : x.im);
+        else if (is_complex(x)) return new complex(__(x.re), __(x.im));
+        else if (is_interval(x)) return new interval(__(x.lo), __(x.hi), x.$deps);
     }
     return x;
 }
 function tonumber(x)
 {
     if (is_array(x)) return x.map(tonumber);
-    else if (is_scalar(x)) return _(x);
+    else if (is_scalar_or_interval(x)) return _(x);
     return x;
 }
 $_.tonumber = tonumber;
 function todecimal(x)
 {
     if (is_array(x)) return x.map(todecimal);
-    else if (is_scalar(x)) return __(x);
+    else if (is_scalar_or_interval(x)) return __(x);
     return x;
 }
 $_.todecimal = todecimal;
@@ -689,7 +694,7 @@ function apply2(f, x, y, iscomplex)
     {
         return f(x, y);
     }
-    if (is_scalar(x) && is_scalar(y))
+    if (is_scalar_or_interval(x) && is_scalar_or_interval(y))
     {
         if (iscomplex) return f(complexify(x), complexify(y));
         else if (is_real(x) && is_real(y)) return f(realify(x), realify(y));
@@ -781,7 +786,7 @@ function group_apply(type, f, f0, ferr, x, dim, dir)
 {
     dir = "reverse" === dir ? "reverse" : "forward";
     var fv, sizex, view, aux, d;
-    if (is_scalar(x))
+    if (is_scalar_or_interval(x))
     {
         return "block" === type ? f([x]) : x;
     }
@@ -941,9 +946,9 @@ function roundoff(x, tol)
     tol = __(tol || eps);
     if (is_num(tol) && n_gt(tol, O))
     {
-        if (is_scalar(x))
+        if (is_scalar_or_interval(x))
         {
-            return n_le(scalar_abs(x), tol) ? O : x;
+            return n_le(interval_sup(scalar_abs(x)), tol) ? O : x;
         }
         else if (is_array(x))
         {
@@ -1444,13 +1449,13 @@ $_.str = function(x) {
 function realify(x)
 {
     if (is_array(x)) return x.map(realify);
-    else if (is_complex(x)) return n_eq(x.im, O) ? x.re : x;
+    else if (is_complex(x)) return eq(x.im, O) ? x.re : x;
     return x;
 }
 function complexify(x)
 {
     if (!complex) return x;
     if (is_array(x)) return x.map(complexify);
-    else if (is_num(x)) return new complex(__(x), O);
+    else if (is_num(x) || is_interval(x)) return new complex(__(x), O);
     return x;
 }

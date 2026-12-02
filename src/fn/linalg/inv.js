@@ -2,7 +2,7 @@ function inv(A)
 {
     // adapted from https://github.com/foo123/Abacus
     // matrix inverse
-    if (is_scalar(A)) return scalar_inv(A);
+    if (is_scalar_or_interval(A)) return scalar_inv(A);
     if (!is_matrix(A) || (ROWS(A) !== COLS(A))) return [];
     var rows = ROWS(A), columns = rows, ref;
     if (1 === rows)
@@ -42,12 +42,12 @@ function ainv(A)
     return invA;
 }
 fn.inv = function(A) {
-    if (is_scalar(A)) x = [[A]];
+    if (is_scalar_or_interval(A)) x = [[A]];
     if (!is_matrix(A)) not_supported("inv");
     return inv(A);
 };
 fn.ainv = function(A) {
-    if (is_scalar(A)) x = [[A]];
+    if (is_scalar_or_interval(A)) x = [[A]];
     if (!is_matrix(A)) not_supported("ainv");
     return ainv(A);
 };

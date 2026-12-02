@@ -31,7 +31,7 @@ function expm(A, with_neg)
         An = dotdiv(mul(A, An), __(i));
         expA = add(expA, An);
         if (with_neg) expA_neg = 0 > sgn ? sub(expA_neg, An) : add(expA_neg, An);
-        if ((i > 5) && n_le(max(max(abs(An))), tol)) break;
+        if ((i > 5) && n_le(max(max(fn.intsup(abs(An)))), tol)) break;
     }
 
     // fast squaring
@@ -41,7 +41,7 @@ function expm(A, with_neg)
     return with_neg ? {'+':expA, '-':expA_neg} : expA;
 }
 fn.expm = function(A) {
-    if (is_scalar(A)) return fn.exp(A);
+    if (is_scalar_or_interval(A)) return fn.exp(A);
     if (!is_matrix(A) || (ROWS(A) !== COLS(A))) not_supported("expm");
     if (1 === ROWS(A)) return [[fn.exp(A[0][0])]];
     return expm(A);

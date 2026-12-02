@@ -42,11 +42,6 @@ $_.realMath = realMath;
         }, x, true);
     };
 });
-fn.atan2 = function(y, x) {
-    return apply2(function(y, x) {
-        return realMath.atan2(y, x);
-    }, y, x, false);
-};
 (['sqrt',/*'pow',*/'log']).forEach(function(f) {
     fn['real'+f] = function(x) {
         return apply(function(x) {
@@ -57,3 +52,17 @@ fn.atan2 = function(y, x) {
         }, x, true);
     };
 });
+fn.intinf = function(x) {
+    return apply(interval_inf, x, true);
+};
+fn.intmid = function(x) {
+    return apply(interval_mid, x, true);
+};
+fn.intsup = function(x) {
+    return apply(interval_sup, x, true);
+};
+fn.atan2 = function(y, x) {
+    return apply2(function(y, x) {
+        return realMath.atan2(y, x);
+    }, y, x, false);
+};

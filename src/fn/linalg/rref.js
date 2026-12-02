@@ -1,5 +1,5 @@
 fn.ref = varargout(function(nargout, x, tol) {
-    if (is_scalar(x)) x = [[x]];
+    if (is_scalar_or_interval(x)) x = [[x]];
     if (!is_matrix(x)) not_supported("ref");
     var ans = ref(x, true, null, tol);
     return 1 < nargout ? [ans[0], ans[1].map(function(pi) {return pi[1]+1;})] : ans[0];
@@ -22,7 +22,7 @@ function rref(A, with_pivots, odim, tol)
         lead = pivots[r][1];
         for (i=0; i<r; ++i)
         {
-            if (n_le(scalar_abs(a[i][lead]), tol)) continue;
+            if (n_le(interval_sup(scalar_abs(a[i][lead])), tol)) continue;
 
             ADDR(a, i, r, scalar_neg(a[i][lead]), a[r][lead]);
             if (!eq(a[i][pivots[i][1]], I))
@@ -40,7 +40,7 @@ function rref(A, with_pivots, odim, tol)
     return with_pivots ? [a, pivots, det, aug] : a;
 }
 fn.rref = varargout(function(nargout, x, tol) {
-    if (is_scalar(x)) x = [[x]];
+    if (is_scalar_or_interval(x)) x = [[x]];
     if (!is_matrix(x)) not_supported("rref");
     var ans = rref(x, true, null, tol);
     return 1 < nargout ? [ans[0], ans[1].map(function(pi) {return pi[1]+1;})] : ans[0];

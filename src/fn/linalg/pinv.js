@@ -17,7 +17,7 @@ function rankf(A, ref)
     return [C, F];
 }
 fn.rankf = function(A) {
-    if (is_scalar(A)) A = [[A]];
+    if (is_scalar_or_interval(A)) A = [[A]];
     if (!is_matrix(A)) not_supported("rankf");
     return rankf(A);
 };
@@ -25,7 +25,7 @@ function pinv(A, tol)
 {
     // adapted from https://github.com/foo123/Abacus
     // pseudo-matrix inverse
-    if (is_scalar(A)) return scalar_inv(A);
+    if (is_scalar_or_interval(A)) return scalar_inv(A);
     if (!is_matrix(A)) return [];
     var rows = ROWS(A), columns = COLS(A), ref, rank, rf, h, C, F;
     if (EQU(A, 0))
@@ -93,7 +93,7 @@ function pinv(A, tol)
     }
 }
 fn.pinv = function(A, tol) {
-    if (is_scalar(A)) A = [[A]];
+    if (is_scalar_or_interval(A)) A = [[A]];
     if (!is_matrix(A)) not_supported("pinv");
     return pinv(A, tol);
 };

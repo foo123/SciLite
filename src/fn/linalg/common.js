@@ -69,14 +69,14 @@ function MULC(m, j0, j1, a, b, c, d)
 }
 function EQU(m1, m2)
 {
-    if (is_scalar(m2))
+    if (is_scalar_or_interval(m2))
     {
-        if (is_scalar(m1)) return eq(m1, m2);
+        if (is_scalar_or_interval(m1)) return eq(m1, m2);
         else return m1.filter(function(m1i) {return EQU(m1i, m2);}).length === m1.length;
     }
     else if (is_array(m2))
     {
-        if (is_scalar(m1)) return EQU(m2, m1);
+        if (is_scalar_or_interval(m1)) return EQU(m2, m1);
         return (m1.length === m2.length) && m1.filter(function(m1i, i) {return EQU(m1i, m2[i]);}).length === m2.length;
     }
     return false;
@@ -150,17 +150,17 @@ function is_tri(A, type, strict, tol, setzero, setcopy)
 
     tol = __(tol || 0);
     n = stdMath.min(nr, nc);
-    tol2 = n_gt(tol, O) ? n_mul(n_div(sum(array(n, function(i) {return scalar_abs(A[i][i]);})), n), tol) : O;
+    tol2 = n_gt(tol, O) ? n_mul(n_div(sum(array(n, function(i) {return interval_sup(scalar_abs(A[i][i]));})), n), tol) : O;
     for (r=0; r<n; ++r)
     {
         //tol2 = n_mul(scalar_abs(A[r][r]), tol);
         if (('lower' === type) || ('diagonal' === type))
         {
-            for (c=r+1; c<n; ++c) if (!n_le(scalar_abs(A[r][c]), tol2)) return false;
+            for (c=r+1; c<n; ++c) if (!n_le(interval_sup(scalar_abs(A[r][c])), tol2)) return false;
         }
         if (('upper' === type) || ('diagonal' === type))
         {
-            for (c=0; c<r; ++c) if (!n_le(scalar_abs(A[r][c]), tol2)) return false;
+            for (c=0; c<r; ++c) if (!n_le(interval_sup(scalar_abs(A[r][c])), tol2)) return false;
         }
     }
     if (nr > nc)
@@ -169,7 +169,7 @@ function is_tri(A, type, strict, tol, setzero, setcopy)
         //tol2 = n_mul(scalar_abs(A[n-1][n-1]), tol);
         for (r=n; r<nr; ++r)
         {
-            for (c=0; c<nc; ++c) if (!n_le(scalar_abs(A[r][c]), tol2)) return false;
+            for (c=0; c<nc; ++c) if (!n_le(interval_sup(scalar_abs(A[r][c])), tol2)) return false;
         }
     }
     else if (nr < nc)
@@ -178,7 +178,7 @@ function is_tri(A, type, strict, tol, setzero, setcopy)
         //tol2 = n_mul(scalar_abs(A[n-1][n-1]), tol);
         for (c=n; c<nc; ++c)
         {
-            for (r=0; r<nr; ++r) if (!n_le(scalar_abs(A[r][c]), tol2)) return false;
+            for (r=0; r<nr; ++r) if (!n_le(interval_sup(scalar_abs(A[r][c])), tol2)) return false;
         }
     }
     if (true === setzero)
@@ -242,7 +242,7 @@ function solve_tri(type, T, y, tol, free_vars, nmax)
     {
         // lower triangular, forward substitution
         return array(n, function(m, x) {
-            if (free_vars && n_le(scalar_abs(T[m][m]), tol))
+            if (free_vars && n_le(interval_sup(scalar_abs(T[m][m])), tol))
             {
                 //if (n_le(scalar_abs(Tx), tol))
                     return fk < fn ? free_vars[fk++] : (free_vars[fn-1] || O); // free variable
@@ -259,7 +259,7 @@ function solve_tri(type, T, y, tol, free_vars, nmax)
     {
         // upper triangular, backward substitution
         return array(n, function(m, x) {
-            if (free_vars && n_le(scalar_abs(T[n-1-m][n-1-m]), tol))
+            if (free_vars && n_le(interval_sup(scalar_abs(T[n-1-m][n-1-m])), tol))
             {
                 //if (n_le(scalar_abs(Tx), tol))
                     return fk < fn ? free_vars[fk++] : (free_vars[fn-1] || O); // free variable
@@ -640,11 +640,11 @@ function gauss_jordan(A, with_pivots, odim, tol)
         dim = columns, pivots,
         det, pl = 0, r, i, i0, p0,
         lead, leadc, imin, im, min,
-        a, z, m, aug, find_dupl;
+        a, aa, z, m, aug, find_dupl;
     tol = __(tol || 0);
     if (is_tri(A, "upper", false, tol))
     {
-        return with_pivots ? [A, array(dim, function(col) {return [col, col];}).filter(function(pivot) {return (pivot[0] < rows) && (pivot[1] < columns) && !n_le(scalar_abs(A[pivot[0]][pivot[1]]), tol);}), prod(diag(A)), eye(rows)] : A;
+        return with_pivots ? [A, array(dim, function(col) {return [col, col];}).filter(function(pivot) {return (pivot[0] < rows) && (pivot[1] < columns) && !n_le(interval_sup(scalar_abs(A[pivot[0]][pivot[1]])), tol);}), prod(diag(A)), eye(rows)] : A;
     }
     // original dimensions, eg when having augmented matrix
     if (is_array(odim)) dim = stdMath.min(dim, odim[1]);
@@ -663,7 +663,7 @@ function gauss_jordan(A, with_pivots, odim, tol)
         if (dim <= lead) break;
 
         i = r;
-        while (n_le(scalar_abs(m[i][lead]), tol))
+        while (n_le(interval_sup(scalar_abs(m[i][lead])), tol))
         {
             ++i;
             if (rows <= i)
@@ -683,9 +683,25 @@ function gauss_jordan(A, with_pivots, odim, tol)
         // find row with min abs leading value non-zero for current column lead
         for (i=i0; i<rows; ++i)
         {
-            a = scalar_abs(m[i][lead]);
-            if (n_le(a, tol)) ++z;
-            else if ((null == min) || n_lt(a, min)) {min = a; imin = i;}
+            a = m[i][lead];
+            if (is_complex(a))
+            {
+                a = scalar_abs(a);
+            }
+            if (is_interval(a))
+            {
+                // max inf as pivoting strategy
+                aa = interval_inf(a);
+                if (n_le(interval_sup(scalar_abs(a)), tol)) ++z;
+                else if ((null == min) || n_gt(aa, min)) {min = aa; imin = i;}
+            }
+            else
+            {
+                // min abs as pivoting strategy
+                aa = scalar_abs(a);
+                if (n_le(aa, tol)) ++z;
+                else if ((null == min) || n_lt(aa, min)) {min = aa; imin = i;}
+            }
         }
         for (;;)
         {
@@ -699,7 +715,7 @@ function gauss_jordan(A, with_pivots, odim, tol)
                     // determinant changes sign for row swaps
                     det = scalar_neg(det);
                 }
-                if (lt(m[r][lead], O))
+                if (lt(interval_sup(m[r][lead]), O))
                 {
                     ADDR(m, r, r, O, J, lead); // make it positive
                     // determinant is multiplied by same constant for row multiplication, here simply changes sign
@@ -723,9 +739,25 @@ function gauss_jordan(A, with_pivots, odim, tol)
                     // determinant does not change for this operation
 
                     // find again row with min abs value for this column as well for next round
-                    a = scalar_abs(m[i][lead]);
-                    if (n_le(a, tol)) ++z;
-                    else if (n_lt(a, min)) {min = a; imin = i;}
+                    a = m[i][lead];
+                    if (is_complex(a))
+                    {
+                        a = scalar_abs(a);
+                    }
+                    if (is_interval(a))
+                    {
+                        // max inf as pivoting strategy
+                        aa = interval_inf(a);
+                        if (n_le(interval_sup(scalar_abs(a)), tol)) ++z;
+                        else if (n_gt(aa, min)) {min = aa; imin = i;}
+                    }
+                    else
+                    {
+                        // min abs as pivoting strategy
+                        aa = scalar_abs(a);
+                        if (n_le(aa, tol)) ++z;
+                        else if (n_lt(aa, min)) {min = aa; imin = i;}
+                    }
                 }
             }
         }

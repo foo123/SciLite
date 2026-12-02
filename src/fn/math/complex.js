@@ -99,10 +99,10 @@ complex.prototype = {
         return self._sgn;
     },
     mid: function() {
-        return new complex(scalar_mid(this.re), scalar_mid(this.im));
+        return new complex(interval_mid(this.re), interval_mid(this.im));
     },
     range: function() {
-        return new complex(scalar_range(this.re), scalar_range(this.im));
+        return new complex(interval_range(this.re), interval_range(this.im));
     },
     add: function(other) {
         var self = this;

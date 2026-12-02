@@ -2374,6 +2374,6 @@ $_.eval = async function(code, ctx, lineStart, cb) {
         if ((null != ans) && cb) cb(ans);
         ans_changed = true;
     }
-    if (ans_changed && (is_array(ans) || is_nan(ans) || is_scalar(ans) || is_string(ans))) ctx.ans = ans;
+    if (ans_changed && (is_array(ans) || is_nan(ans) || is_scalar_or_interval(ans) || is_string(ans))) ctx.ans = ans;
     return echoed;
 };

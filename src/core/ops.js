@@ -837,20 +837,36 @@ function scalar_angle(a)
     return nan;
 }
 $_.sangle = scalar_angle;
-function scalar_mid(a)
+function interval_inf(a)
+{
+    if (is_complex(a)) return new complex(interval_inf(a.re), interval_inf(a.im));
+    else if (is_interval(a)) return a.lo;
+    else if (is_scalar(a)) return a;
+    return nan;
+}
+$_.intinf = interval_inf;
+function interval_mid(a)
 {
     if (is_interval(a) || is_complex(a)) return a.mid();
     else if (is_scalar(a)) return a;
     return nan;
 }
-$_.smid = scalar_mid;
-function scalar_range(a)
+$_.intmid = interval_mid;
+function interval_sup(a)
+{
+    if (is_complex(a)) return new complex(interval_sup(a.re), interval_sup(a.im));
+    else if (is_interval(a)) return a.hi;
+    else if (is_scalar(a)) return a;
+    return nan;
+}
+$_.intsup = interval_sup;
+function interval_range(a)
 {
     if (is_interval(a) || is_complex(a)) return a.range();
     else if (is_scalar(a)) return O;
     return nan;
 }
-$_.srange = scalar_range;
+$_.intrange = interval_range;
 function add(a, b)
 {
     if (is_string(a) && is_string(b))

@@ -578,12 +578,16 @@ function init($)
                 'x-z',
                 'z = x*y',
                 'z/x',
+                'z = x*x',
+                'z/x',
+                'z/interval(1, 2)',
                 'x-interval(1, 2)',
                 'x-x',
                 'z = interval(-1, 1)',
                 'z*interval(-1, 1)',
                 'z*z',
-                'z^2'
+                'z^2',
+                'sqrt(interval(-1, 1))'
                 ]);
             break;
             case 'strings':
@@ -708,14 +712,20 @@ function init($)
                 'A = [1 2;3 4]',
                 'b = [1;2]',
                 'A\\b',
+                'iA = [1 2;3 4]+interval(-0.01,0.01)',
+                'ib = [1;2]+interval(-0.01,0.01)',
+                'iA\\ib',
                 'A = magic(3)',
                 'trace(A)',
                 'det(A)',
                 'charpoly(A)',
                 '[R, p] = rref(A)',
+                'intA = magic(3)+interval(-0.05,0.05)',
+                '[intR, intp] = rref(intA)',
                 'inv(A)',
                 'pinv(A)',
                 'inv(A)*A',
+                'inv(intA)',
                 '[Q, R] = qr(A)',
                 'A = [-149 -50 -154; 537 180 546; -27 -9 -25]',
                 '[Q, H] = hess(A)',
@@ -758,6 +768,7 @@ function init($)
                 'polyfit([0 1 2], [1 2 5], 2)',
                 'roots([1 0 -1])',
                 'poly(roots([1 0 -1]))',
+                //'roots([1 0 -1]+interval(-0.05,0.05))',
                 '% and more..'
                 ]);
             break;

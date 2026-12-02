@@ -1,5 +1,5 @@
 fn.sinm = function(A) {
-    if (is_scalar(A)) return fn.sin(A);
+    if (is_scalar_or_interval(A)) return fn.sin(A);
     if (!is_matrix(A) || (ROWS(A) !== COLS(A))) not_supported("sinm");
     if (1 === ROWS(A)) return [[fn.sin(A[0][0])]];
     var exp = expm(dotmul(A, i), 'with_neg');
