@@ -453,7 +453,9 @@ window.MathJax = {
 • <a href="#" aria-label="run cell arrays example" onclick="return runExample('cells');">Cells</a>
 <br>
 <a href="#" aria-label="run linear algebra example" onclick="return runExample('linalg');">Linear Algebra</a>
-• <a href="#" aria-label="run matrix functions example" onclick="return runExample('matfun');">Matrix Functions</a>
+• <a href="#" aria-label="run interval linear algebra example" onclick="return runExample('intlinalg');">Interval Linear Algebra</a>
+<br>
+<a href="#" aria-label="run matrix functions example" onclick="return runExample('matfun');">Matrix Functions</a>
 <br>
 <a href="#" aria-label="run polynomial functions example" onclick="return runExample('polys');">Polys</a>
 • <a href="#" aria-label="run statistics example" onclick="return runExample('stats');">Stats</a>
@@ -712,20 +714,14 @@ function init($)
                 'A = [1 2;3 4]',
                 'b = [1;2]',
                 'A\\b',
-                'iA = [1 2;3 4]+interval(-0.01,0.01)',
-                'ib = [1;2]+interval(-0.01,0.01)',
-                'iA\\ib',
                 'A = magic(3)',
                 'trace(A)',
                 'det(A)',
                 'charpoly(A)',
                 '[R, p] = rref(A)',
-                'intA = magic(3)+interval(-0.05,0.05)',
-                '[intR, intp] = rref(intA)',
                 'inv(A)',
                 'pinv(A)',
                 'inv(A)*A',
-                'inv(intA)',
                 '[Q, R] = qr(A)',
                 'A = [-149 -50 -154; 537 180 546; -27 -9 -25]',
                 '[Q, H] = hess(A)',
@@ -744,6 +740,18 @@ function init($)
                 'A = [1+1i, 2; 0, -1j]',
                 '[U,S,V] = svd(A)',
                 'U*S*V\'','U\'*U','V*V\'',
+                '% and more..'
+                ]);
+            break;
+            case 'intlinalg':
+                return run_session([
+                '% interval linear algebra',
+                'iA = [1 2;3 4]+interval(-0.01,0.01)',
+                'ib = [1;2]+interval(-0.01,0.01)',
+                'iA\\ib',
+                'intA = magic(3)+interval(-0.05,0.05)',
+                '[intR, intp] = rref(intA)',
+                'inv(intA)',
                 '% and more..'
                 ]);
             break;

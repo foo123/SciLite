@@ -158,7 +158,7 @@ interval.prototype = {
         var self = this, dep, lo, hi;
         if (is_num(other))
         {
-            return n_lt(other, O) ? new interval(n_div(self.hi, other), n_div(self.lo, other), [{i:self,o:1}]) : new interval(n_div(self.lo, other), n_div(self.hi, other), [{i:self,o:1}]);
+            return n_lt(other, O) ? new interval(n_div(self.hi, other), n_div(self.lo, other), [{i:self,o:-1}]) : new interval(n_div(self.lo, other), n_div(self.hi, other), [{i:self,o:1}]);
         }
         else
         {
@@ -360,8 +360,10 @@ interval.prototype = {
         return _(this.lo);
     }
 };
-function interval_common_dependency(i1, i2, o, expand1, expand2)
+function interval_common_dependency(i1, i2, o, expand1, expand2, depth)
 {
+    //depth = depth || 0;
+    //if (depth > 10) return; // make it faster but less accurate
     expand2 = false !== expand2;
     expand1 = false !== expand1;
     o = o || 1;
@@ -370,13 +372,14 @@ function interval_common_dependency(i1, i2, o, expand1, expand2)
     {
         return o;
     }
+    //++depth;
     // checks same multiple times..??
     if (expand2 && i2.$deps)
     {
         for (j2=0,n2=i2.$deps.length; j2<n2; ++j2)
         {
             d2 = i2.$deps[j2];
-            if (m = interval_common_dependency(i1, d2.i, o*d2.o, false, expand2)) return m;
+            if (m = interval_common_dependency(i1, d2.i, o*d2.o, false, expand2/*, depth*/)) return m;
         }
     }
     if (expand1 && i1.$deps)
@@ -384,7 +387,7 @@ function interval_common_dependency(i1, i2, o, expand1, expand2)
         for (j1=0,n1=i1.$deps.length; j1<n1; ++j1)
         {
             d1 = i1.$deps[j1];
-            if (m = interval_common_dependency(d1.i, i2, o*d1.o, expand1, false)) return m;
+            if (m = interval_common_dependency(d1.i, i2, o*d1.o, expand1, false/*, depth*/)) return m;
         }
     }
     if (expand1 && expand2 && i1.$deps && i2.$deps)
@@ -395,7 +398,7 @@ function interval_common_dependency(i1, i2, o, expand1, expand2)
             for (j1=0,n1=i1.$deps.length; j1<n1; ++j1)
             {
                 d1 = i1.$deps[j1];
-                if (m = interval_common_dependency(d1.i, d2.i, o*d1.o*d2.o, expand1, expand2)) return m;
+                if (m = interval_common_dependency(d1.i, d2.i, o*d1.o*d2.o, expand1, expand2/*, depth*/)) return m;
             }
         }
     }
@@ -440,10 +443,13 @@ intervalMath = {
         return intervalMath.log(i).div(log_2);
     },
     sin: function(i) {
-        var lo = realMath.sin(i.lo), hi = realMath.sin(i.hi),
-        a = n_div(i.lo, constant.pi), b = n_div(i.hi, constant.pi),
-        m = realMath.floor(n_sub(a, constant['1/2'])), n = realMath.ceil(n_sub(b, constant['1/2'])),
-        nm = n_sub(n, m);
+        var lo = realMath.sin(i.lo),
+            hi = realMath.sin(i.hi),
+            a = n_sub(n_div(i.lo, constant.pi), constant['1/2']),
+            b = n_sub(n_div(i.hi, constant.pi), constant['1/2']),
+            m = realMath.floor(a),
+            n = realMath.ceil(b),
+            nm = n_sub(n, m);
         if (n_lt(nm, 2))
         {
             return n_gt(lo, hi) ? new interval(hi, lo, [{i:i,o:-1}]) : new interval(lo, hi, [{i:i,o:1}]);
@@ -455,10 +461,13 @@ intervalMath = {
         return new interval(J, I);
     },
     cos: function(i) {
-        var lo = realMath.cos(i.lo), hi = realMath.cos(i.hi),
-        a = n_div(i.lo, constant.pi), b = n_div(i.hi, constant.pi),
-        m = realMath.floor(a), n = realMath.ceil(b),
-        nm = n_sub(n, m);
+        var lo = realMath.cos(i.lo),
+            hi = realMath.cos(i.hi),
+            a = n_div(i.lo, constant.pi),
+            b = n_div(i.hi, constant.pi),
+            m = realMath.floor(a),
+            n = realMath.ceil(b),
+            nm = n_sub(n, m);
         if (n_lt(nm, 2))
         {
             return n_gt(lo, hi) ? new interval(hi, lo, [{i:i,o:-1}]) : new interval(lo, hi, [{i:i,o:1}]);
@@ -519,7 +528,7 @@ fn.interval = function(lo, hi) {
         fn[f] = (function(fn_f) {
             return function(x) {
                 return apply(function(x) {
-                    x = is_complex(x) ? x.re : x;
+                    if (is_complex(x)) x = x.re;
                     return is_interval(x) ? intervalMath[f](x) : fn_f(x);
                 }, x, true);
             };

@@ -845,6 +845,7 @@ function interval_inf(a)
     return nan;
 }
 $_.intinf = interval_inf;
+fn.intinf = function(x) {return apply(interval_inf, x, true);};
 function interval_mid(a)
 {
     if (is_interval(a) || is_complex(a)) return a.mid();
@@ -852,6 +853,7 @@ function interval_mid(a)
     return nan;
 }
 $_.intmid = interval_mid;
+fn.intmid = function(x) {return apply(interval_mid, x, true);};
 function interval_sup(a)
 {
     if (is_complex(a)) return new complex(interval_sup(a.re), interval_sup(a.im));
@@ -860,6 +862,7 @@ function interval_sup(a)
     return nan;
 }
 $_.intsup = interval_sup;
+fn.intsup = function(x) {return apply(interval_sup, x, true);};
 function interval_range(a)
 {
     if (is_interval(a) || is_complex(a)) return a.range();
@@ -867,6 +870,7 @@ function interval_range(a)
     return nan;
 }
 $_.intrange = interval_range;
+
 function add(a, b)
 {
     if (is_string(a) && is_string(b))

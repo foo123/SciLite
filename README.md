@@ -52,11 +52,12 @@ let [Ref, Pivots] = fn.rref.nargout(2)(A); // variable output
 ### Todo
 * support complex arithmetic **[DONE]**
 * support arbitrary precision computations (w/ `Decimal`) **[DONE]**
-* support real interval airthmetic and complex interval arithmetic (IN PROGRESS)
+* support real interval arithmetic and complex interval arithmetic (IN PROGRESS)
 * support multi-dimensional nd-arrays (w/ `TensorView`) **[DONE]**
 * support cell arrays **[DONE]**
 * support user defined functions similar to Octave/Matlab **[DONE]**
 * support anonymous functions similar to Octave/Matlab **[DONE]**
+* support interval linear algebra (IN PROGRESS)
 * implement more builtin functions from Octave/Matlab **[DONE PARTIALLY]**
 * complete implementation of the usual matrix decompositions, eg `lu`, `qr`, `schur`, `eig`, `svd` **[DONE]**
 * complete implementation of the usual matrix functions, eg `sqrtm`, `expm`, `logm` **[DONE]**
