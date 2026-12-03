@@ -749,7 +749,7 @@ function ge(a, b)
 $_.ge = ge;
 function scalar_sign(x)
 {
-    return is_interval(x) ? x.sign() : (is_complex(x) ? x.sign() : realMath.sign(x));
+    return is_complex(x) || is_interval(x) ? x.sign() : realMath.sign(x);
 }
 $_.ssign = scalar_sign;
 function scalar_add(a, b)
@@ -786,9 +786,9 @@ function scalar_div(a, b)
 {
     if (is_num(a) && is_num(b)) return n_div(a, b);
     else if (is_complex(a) && is_scalar_or_interval(b)) return a.div(b);
-    else if (is_complex(b) && is_scalar_or_interval(a)) return b.inv().mul(a);
+    else if (is_complex(b) && is_scalar_or_interval(a)) return b.rdiv(a);
     else if (is_interval(a) && is_scalar_or_interval(b)) return a.div(b);
-    else if (is_interval(b) && is_scalar_or_interval(a)) return b.inv().mul(a);
+    else if (is_interval(b) && is_scalar_or_interval(a)) return b.rdiv(a);
     return nan;
 }
 $_.sdiv = scalar_div;

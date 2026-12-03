@@ -17,6 +17,12 @@ complex = function complex(re, im, type) {
             self._rho = scalar_abs(re);
             self.re = scalar_mul(self._rho, fn.cos(im));
             self.im = scalar_mul(self._rho, fn.sin(im));
+            if (is_interval(self.re))
+            {
+                // reset ??
+                self.re.$deps = null;
+                self.im.$deps = null;
+            }
         }
         else
         {
@@ -33,6 +39,10 @@ complex.prototype = {
     _rho2: null,
     _theta: null,
     _sgn: null,
+    _m: null,
+    _n: null,
+    _c: null,
+    _i: null,
     _str: null,
     abs: function(sq) {
         var self = this, a, b, c, d;
@@ -98,11 +108,44 @@ complex.prototype = {
         }
         return self._sgn;
     },
-    mid: function() {
-        return new complex(interval_mid(this.re), interval_mid(this.im));
-    },
     range: function() {
         return new complex(interval_range(this.re), interval_range(this.im));
+    },
+    mid: function() {
+        var self = this;
+        if (null == self._m)
+        {
+            self._m = new complex(interval_mid(self.re), interval_mid(self.im));
+        }
+        return self._m;
+    },
+    neg: function() {
+        var self = this;
+        if (null == self._n)
+        {
+            self._n = new complex(scalar_neg(self.re), scalar_neg(self.im));
+            self._n._n = self;
+        }
+        return self._n;
+    },
+    conj: function() {
+        var self = this;
+        if (null == self._c)
+        {
+            self._c = new complex(self.re, scalar_neg(self.im));
+            self._c._c = self;
+        }
+        return self._c;
+    },
+    inv: function() {
+        var self = this, m;
+        if (null == self._i)
+        {
+            m = self.norm2();
+            self._i = new complex(scalar_div(self.re, m), scalar_neg(scalar_div(self.im, m)));
+            self._i._i = self;
+        }
+        return self._i;
     },
     add: function(other) {
         var self = this;
@@ -163,6 +206,10 @@ complex.prototype = {
             return new complex(scalar_sub(k1, k2), scalar_add(k1, k3));
         }
     },
+    rdiv: function(other) {
+        if (!is_complex(other)) other = new complex(other);
+        return other.div(this);
+    },
     pow: function(other) {
         var self = this;
         if (is_nan(other))
@@ -178,16 +225,6 @@ complex.prototype = {
             var rho = self.abs(), theta = self.angle();
             return (new complex(scalar_pow(rho, other.re), scalar_mul(other.im, fn.log(rho)), 'polar')).mul(new complex(fn.exp(scalar_neg(scalar_mul(other.im, theta))), scalar_mul(theta, other.re), 'polar'));
         }
-    },
-    neg: function() {
-        return new complex(scalar_neg(this.re), scalar_neg(this.im));
-    },
-    conj: function() {
-        return new complex(this.re, scalar_neg(this.im));
-    },
-    inv: function() {
-        var self = this, m = self.norm2();
-        return new complex(scalar_div(self.re, m), scalar_neg(scalar_div(self.im, m)));
     },
     toString: function() {
         var self = this;

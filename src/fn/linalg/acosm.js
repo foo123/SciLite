@@ -267,7 +267,7 @@ function acosm(A)
     return mul(mul(W, S2), ctranspose(W));
 }
 fn.acosm = function(A) {
-    if (is_scalar(A)) return fn.acos(A);
+    if (is_scalar_or_interval(A)) return fn.acos(A);
     if (!is_matrix(A) || (ROWS(A) !== COLS(A))) not_supported("acosm");
     if (1 === ROWS(A)) return [[fn.acos(A[0][0])]];
     return acosm(A);

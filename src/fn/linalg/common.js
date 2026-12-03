@@ -640,7 +640,8 @@ function gauss_jordan(A, with_pivots, odim, tol)
         dim = columns, pivots,
         det, pl = 0, r, i, i0, p0,
         lead, leadc, imin, im, min,
-        a, aa, z, m, aug, find_dupl;
+        a, aa, z, m, aug, find_dupl,
+        has_interval = 0;
     tol = __(tol || 0);
     if (is_tri(A, "upper", false, tol))
     {
@@ -680,27 +681,23 @@ function gauss_jordan(A, with_pivots, odim, tol)
 
         i0 = i;
         imin = -1; min = null; z = 0;
-        // find row with min abs leading value non-zero for current column lead
+        // find row with pivot
         for (i=i0; i<rows; ++i)
         {
-            a = m[i][lead];
-            if (is_complex(a))
-            {
-                a = scalar_abs(a);
-            }
-            if (is_interval(a))
+            a = scalar_abs(m[i][lead]);
+            if (has_interval || is_interval(a))
             {
                 // max inf as pivoting strategy
+                has_interval = 1;
                 aa = interval_inf(a);
-                if (n_le(interval_sup(scalar_abs(a)), tol)) ++z;
+                if (n_le(interval_sup(a), tol)) ++z;
                 else if ((null == min) || n_gt(aa, min)) {min = aa; imin = i;}
             }
             else
             {
                 // min abs as pivoting strategy
-                aa = scalar_abs(a);
-                if (n_le(aa, tol)) ++z;
-                else if ((null == min) || n_lt(aa, min)) {min = aa; imin = i;}
+                if (n_le(a, tol)) ++z;
+                else if ((null == min) || n_lt(a, min)) {min = a; imin = i;}
             }
         }
         for (;;)
@@ -738,25 +735,21 @@ function gauss_jordan(A, with_pivots, odim, tol)
                     ADDR(m, i, im, scalar_neg(scalar_div(m[i][lead], m[im][lead])), I, lead);
                     // determinant does not change for this operation
 
-                    // find again row with min abs value for this column as well for next round
-                    a = m[i][lead];
-                    if (is_complex(a))
-                    {
-                        a = scalar_abs(a);
-                    }
-                    if (is_interval(a))
+                    // find again row with pivot for next round
+                    a = scalar_abs(m[i][lead]);
+                    if (has_interval || is_interval(a))
                     {
                         // max inf as pivoting strategy
+                        has_interval = 1;
                         aa = interval_inf(a);
-                        if (n_le(interval_sup(scalar_abs(a)), tol)) ++z;
+                        if (n_le(interval_sup(a), tol)) ++z;
                         else if (n_gt(aa, min)) {min = aa; imin = i;}
                     }
                     else
                     {
                         // min abs as pivoting strategy
-                        aa = scalar_abs(a);
-                        if (n_le(aa, tol)) ++z;
-                        else if (n_lt(aa, min)) {min = aa; imin = i;}
+                        if (n_le(a, tol)) ++z;
+                        else if (n_lt(a, min)) {min = a; imin = i;}
                     }
                 }
             }

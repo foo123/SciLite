@@ -21,9 +21,76 @@ interval.prototype = {
     lo: 0,
     hi: 0,
     $deps: null,
+    _abs: null,
+    _sgn: null,
+    _m: null,
     _n: null,
     _i: null,
     _str: null,
+    angle: function() {
+        var lo = scalar_angle(this.lo), hi = scalar_angle(this.hi)
+        return n_gt(lo, hi) ? new interval(hi, lo) : new interval(lo, hi);
+    },
+    abs: function() {
+        var self = this, lo, hi;
+        if (null == self._abs)
+        {
+            lo = realMath.abs(self.lo);
+            hi = realMath.abs(self.hi);
+            if (n_le(self.lo, O) && n_ge(self.hi, O))
+            {
+                hi = max([lo, hi])
+                lo = O;
+            }
+            self._abs = n_gt(lo, hi) ? new interval(hi, lo) : new interval(lo, hi);
+        }
+        return self._abs;
+    },
+    sign: function() {
+        var self = this;
+        if (null == self._sgn)
+        {
+            self._sgn = new interval(scalar_sign(self.lo), scalar_sign(self.hi));
+        }
+        return self._sgn;
+    },
+    range: function() {
+        return n_sub(this.hi, this.lo);
+    },
+    mid: function() {
+        var self = this;
+        if (null == self._m)
+        {
+            self._m = n_div(n_add(self.lo, self.hi), constant['2']);
+        }
+        return self._m;
+    },
+    neg: function() {
+        var self = this;
+        if (null == self._n)
+        {
+            self._n = new interval(n_neg(self.hi), n_neg(self.lo), [{i:self,o:-1}]);
+            self._n._n = self;
+        }
+        return self._n;
+    },
+    inv: function() {
+        var self = this;
+        if (null == self._i)
+        {
+            if (le(self.lo, O) && ge(self.hi, O))
+            {
+                self._i = new interval(-inf, inf, [{i:self,o:1}]);
+                //self._i._i = new interval(O, O);
+            }
+            else
+            {
+                self._i = new interval(n_inv(self.hi), n_inv(self.lo), [{i:self,o:-1}]);
+                self._i._i = self;
+            }
+        }
+        return self._i;
+    },
     add: function(other) {
         var self = this, dep, lo, hi;
         if (is_num(other))
@@ -223,6 +290,10 @@ interval.prototype = {
             return new interval(-inf, inf);
         }
     },
+    rdiv: function(other) {
+        if (is_num(other)) other = new interval(other);
+        return other.div(this);
+    },
     pow: function(other) {
         var self = this, dep, lo, hi, a, b, c, d, z;
         if (is_num(other))
@@ -300,53 +371,6 @@ interval.prototype = {
             }*/
             return new interval(lo, hi, dep.length ? dep : null);
         }
-    },
-    abs: function() {
-        var lo = realMath.abs(this.lo), hi = realMath.abs(this.hi);
-        if (n_le(this.lo, O) && n_ge(this.hi, O))
-        {
-            hi = max([lo, hi])
-            lo = O;
-        }
-        return n_gt(lo, hi) ? new interval(hi, lo) : new interval(lo, hi);
-    },
-    angle: function() {
-        var lo = scalar_angle(this.lo), hi = scalar_angle(this.hi)
-        return n_gt(lo, hi) ? new interval(hi, lo) : new interval(lo, hi);
-    },
-    sign: function() {
-        return new interval(scalar_sign(this.lo), scalar_sign(this.hi));
-    },
-    mid: function() {
-        return n_div(n_add(this.lo, this.hi), constant['2']);
-    },
-    range: function() {
-        return n_sub(this.hi, this.lo);
-    },
-    neg: function() {
-        var self = this;
-        if (null == self._n)
-        {
-            self._n = new interval(n_neg(self.hi), n_neg(self.lo), [{i:self,o:-1}]);
-            self._n._n = self;
-        }
-        return self._n;
-    },
-    inv: function() {
-        var self = this;
-        if (null == self._i)
-        {
-            if (le(self.lo, O) && ge(self.hi, O))
-            {
-                self._i = new interval(-inf, inf, [{i:self,o:1}]);
-            }
-            else
-            {
-                self._i = new interval(n_inv(self.hi), n_inv(self.lo), [{i:self,o:-1}]);
-                self._i._i = self;
-            }
-        }
-        return self._i;
     },
     toString: function() {
         var self = this;

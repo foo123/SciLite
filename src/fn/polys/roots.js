@@ -31,13 +31,14 @@ function roots(p)
     };
 
     // init
-    tc = p.map(function(ci) {return /*interval_sup*/(complex(ci).abs());});
+    tc = p.map(function(ci) {return interval_sup(complex(ci).abs());});
     i = tc.length-1; while ((0 < i) && eq(tc[i], O)) --i;
-    hi = scalar_add(scalar_div((max(tc.slice(0, i).map(interval_sup)) || O), max([interval_sup(tc[i]), I])), I);
-    lo = scalar_div(tc[0], max([scalar_add(interval_sup(tc[0]), max(tc.slice(1).map(interval_inf))), I]));
+    hi = scalar_add(scalar_div((max(tc.slice(0, i)) || O), max([tc[i], I])), I);
+    lo = scalar_div(tc[0], max([scalar_add(tc[0], max(tc.slice(1))), I]));
     roots = array(d, function() {
         return new complex(scalar_add(lo, scalar_mul(scalar_sub(hi, lo), stdMath.random())), __(stdMath.random()*pi/2), 'polar');
     });
+    roots.forEach(reset);
 
     // root finding
     for (iter=1; iter<=5000; ++iter)
@@ -66,7 +67,7 @@ function roots(p)
                 if ((j !== i) && !(eq(ri.re, rj.re) && eq(ri.im, rj.im))) s = s.add((ri.sub(rj)).inv());
                 return s;
             }, zero))));
-            if (n_le(interval_sup(scalar_abs(offset.re)), epsilon) && n_le(interval_sup(scalar_abs(offset.im)), epsilon)) ++found;
+            if (n_le(interval_mid(scalar_abs(offset.re)), epsilon) && n_le(interval_mid(scalar_abs(offset.im)), epsilon)) ++found;
             roots[i] = ri.sub(offset);
         }
         if (found === d) break;
