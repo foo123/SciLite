@@ -452,10 +452,11 @@ window.MathJax = {
 • <a href="#" aria-label="run cell arrays example" onclick="return runExample('cells');">Cells</a>
 <br>
 <a href="#" aria-label="run linear algebra example" onclick="return runExample('linalg');">Linear Algebra</a>
-• <a href="#" aria-label="run interval linear algebra example" onclick="return runExample('intlinalg');">Interval Linear Algebra</a>
+• <a href="#" aria-label="run matrix functions example" onclick="return runExample('matfun');">Matrix Functions</a>
 <br>
-<a href="#" aria-label="run matrix functions example" onclick="return runExample('matfun');">Matrix Functions</a>
-• <a href="#" aria-label="run polynomial functions example" onclick="return runExample('polys');">Polys</a>
+<a href="#" aria-label="run interval linear algebra example" onclick="return runExample('intlinalg');">Interval Linear Algebra</a>
+<br>
+<a href="#" aria-label="run polynomial functions example" onclick="return runExample('polys');">Polys</a>
 • <a href="#" aria-label="run statistics example" onclick="return runExample('stats');">Stats</a>
 • <a href="#" aria-label="run dsp example" onclick="return runExample('dsp');">DSP</a>
 <br>
@@ -749,6 +750,11 @@ function init($)
                 'intA = magic(3)+interval(-0.05,0.05)',
                 '[intR, intp] = rref(intA)',
                 'inv(intA)',
+                'B = expm(iA)',
+                'C = logm(B)',
+                'D = sqrtm(iA)',
+                '% poly roots for intervals',
+                'roots([1 0 -1]+interval(-0.05,0.05))',
                 '% and more..'
                 ]);
             break;
@@ -773,7 +779,6 @@ function init($)
                 'polyfit([0 1 2], [1 2 5], 2)',
                 'roots([1 0 -1])',
                 'poly(roots([1 0 -1]))',
-                //'roots([1 0 -1]+interval(-0.05,0.05))',
                 '% and more..'
                 ]);
             break;

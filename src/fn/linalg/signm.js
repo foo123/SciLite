@@ -56,11 +56,26 @@ function signm_tri(T)
 }
 function signm(A)
 {
+    if (any(A, function(A) {return is_interval(A) || (is_complex(A) && is_interval(A.re));}))
+    {
+        // interval matrix, compute bounds instead
+        var inf_signA = signm(fn.intinf(A)),
+            sup_signA = signm(fn.intsup(A)),
+            r = ROWS(A), c = COLS(A);
+        return matrix(r, c, function(i, j) {
+            var lo = inf_signA[i][j], hi = sup_signA[i][j],
+                lo_cmplx = is_complex(lo), hi_cmplx = is_complex(lo);
+            return lo_cmplx || hi_cmplx ? new complex(
+                fn.interval(lo_cmplx ? lo.re : lo, hi_cmplx ? hi.re : hi),
+                fn.interval(lo_cmplx ? lo.im : lo, hi_cmplx ? hi.im : hi)
+            ) : fn.interval(lo, hi);
+        });
+    }
     var QT = schur(A, true, "complex"), Q = QT[0], T = QT[1];
     return mul(mul(Q, signm_tri(T)), ctranspose(Q));
 }
 fn.signm = function(A) {
-    if (is_scalar(A)) return fn.sign(A);
+    if (is_scalar_or_interval(A)) return fn.sign(A);
     if (!is_matrix(A) || (ROWS(A) !== COLS(A))) not_supported("signm");
     if (1 === ROWS(A)) return [[fn.sign(A[0][0])]];
     return signm(A);

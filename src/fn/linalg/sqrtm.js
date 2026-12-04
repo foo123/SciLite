@@ -76,6 +76,21 @@ function sqrtm(A, stat)
     return realify(X); // -> A^(1/2)
     */
 
+    if (any(A, function(A) {return is_interval(A) || (is_complex(A) && is_interval(A.re));}))
+    {
+        // interval matrix, compute bounds instead
+        var inf_sqrtA = sqrtm(fn.intinf(A), stat),
+            sup_sqrtA = sqrtm(fn.intsup(A), stat),
+            r = ROWS(A), c = COLS(A);
+        return matrix(r, c, function(i, j) {
+            var lo = inf_sqrtA[i][j], hi = sup_sqrtA[i][j],
+                lo_cmplx = is_complex(lo), hi_cmplx = is_complex(lo);
+            return lo_cmplx || hi_cmplx ? new complex(
+                fn.interval(lo_cmplx ? lo.re : lo, hi_cmplx ? hi.re : hi),
+                fn.interval(lo_cmplx ? lo.im : lo, hi_cmplx ? hi.im : hi)
+            ) : fn.interval(lo, hi);
+        });
+    }
     /*
     "Computing matrix functions",
     Nicholas J. Higham, Awad H. Al-Mohy,
@@ -88,7 +103,7 @@ function sqrtm(A, stat)
 }
 fn.sqrtm = varargout(function(nargout, A) {
     if (2 < nargout) throw "sqrtm: output not supported";
-    if (is_scalar(A)) return 1 < nargout ? [fn.sqrt(A), O] : fn.sqrt(A);
+    if (is_scalar_or_interval(A)) return 1 < nargout ? [fn.sqrt(A), O] : fn.sqrt(A);
     if (!is_matrix(A) || (ROWS(A) !== COLS(A))) not_supported("sqrtm");
     if (1 === ROWS(A)) return 1 < nargout ? [[[fn.sqrt(A[0][0])]], O] : [[fn.sqrt(A[0][0])]];
     var sqrtA = sqrtm(A);

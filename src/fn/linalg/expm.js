@@ -7,6 +7,39 @@ function expm(A, with_neg)
     */
     // exp(A) by scaling, power series approximation and squaring
 
+    if (any(A, function(A) {return is_interval(A) || (is_complex(A) && is_interval(A.re));}))
+    {
+        // interval matrix, compute bounds instead
+        var inf_expA = expm(fn.intinf(A), with_neg),
+            sup_expA = expm(fn.intsup(A), with_neg),
+            r = ROWS(A), c = COLS(A);
+        return inf_expA['-'] ? {
+            '+': matrix(r, c, function(i, j) {
+                var lo = inf_expA['+'][i][j], hi = sup_expA['+'][i][j],
+                    lo_cmplx = is_complex(lo), hi_cmplx = is_complex(lo);
+                return lo_cmplx || hi_cmplx ? new complex(
+                    fn.interval(lo_cmplx ? lo.re : lo, hi_cmplx ? hi.re : hi),
+                    fn.interval(lo_cmplx ? lo.im : lo, hi_cmplx ? hi.im : hi)
+                ) : fn.interval(lo, hi);
+            }),
+            '-': matrix(r, c, function(i, j) {
+                var lo = inf_expA['-'][i][j], hi = sup_expA['-'][i][j],
+                    lo_cmplx = is_complex(lo), hi_cmplx = is_complex(lo);
+                return lo_cmplx || hi_cmplx ? new complex(
+                    fn.interval(lo_cmplx ? lo.re : lo, hi_cmplx ? hi.re : hi),
+                    fn.interval(lo_cmplx ? lo.im : lo, hi_cmplx ? hi.im : hi)
+                ) : fn.interval(lo, hi);
+            })
+        } : matrix(r, c, function(i, j) {
+            var lo = inf_expA[i][j], hi = sup_expA[i][j],
+                lo_cmplx = is_complex(lo), hi_cmplx = is_complex(lo);
+            return lo_cmplx || hi_cmplx ? new complex(
+                fn.interval(lo_cmplx ? lo.re : lo, hi_cmplx ? hi.re : hi),
+                fn.interval(lo_cmplx ? lo.im : lo, hi_cmplx ? hi.im : hi)
+            ) : fn.interval(lo, hi);
+        });
+    }
+
     with_neg = 'with_neg' === with_neg;
 
     var n = ROWS(A),
@@ -31,17 +64,7 @@ function expm(A, with_neg)
         An = dotdiv(mul(A, An), __(i));
         expA = add(expA, An);
         if (with_neg) expA_neg = 0 > sgn ? sub(expA_neg, An) : add(expA_neg, An);
-        if (i > 5)
-        {
-            if (any(An, is_interval))
-            {
-                if (i > 7) break; // better check ??
-            }
-            else if (n_le(max(max(abs(An))), tol))
-            {
-                break;
-            }
-        }
+        if ((i > 5) && n_le(max(max(abs(An))), tol)) break; // converged
     }
 
     // fast squaring

@@ -1,5 +1,20 @@
 function acoshm(A)
 {
+    if (any(A, function(A) {return is_interval(A) || (is_complex(A) && is_interval(A.re));}))
+    {
+        // interval matrix, compute bounds instead
+        var inf_acoshA = acoshm(fn.intinf(A)),
+            sup_acoshA = acoshm(fn.intsup(A)),
+            r = ROWS(A), c = COLS(A);
+        return matrix(r, c, function(i, j) {
+            var lo = inf_acoshA[i][j], hi = sup_acoshA[i][j],
+                lo_cmplx = is_complex(lo), hi_cmplx = is_complex(lo);
+            return lo_cmplx || hi_cmplx ? new complex(
+                fn.interval(lo_cmplx ? lo.re : lo, hi_cmplx ? hi.re : hi),
+                fn.interval(lo_cmplx ? lo.im : lo, hi_cmplx ? hi.im : hi)
+            ) : fn.interval(lo, hi);
+        });
+    }
     // adapted from https://github.com/higham/matrix-inv-trig-hyp/blob/master/acoshm.m
     var n = ROWS(A),
         QT = schur(A, true, "complex"),

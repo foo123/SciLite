@@ -45,13 +45,28 @@ function logm_tri(T, stat)
 }
 function logm(A, stat)
 {
+    if (any(A, function(A) {return is_interval(A) || (is_complex(A) && is_interval(A.re));}))
+    {
+        // interval matrix, compute bounds instead
+        var inf_logA = logm(fn.intinf(A), stat),
+            sup_logA = logm(fn.intsup(A), stat),
+            r = ROWS(A), c = COLS(A);
+        return matrix(r, c, function(i, j) {
+            var lo = inf_logA[i][j], hi = sup_logA[i][j],
+                lo_cmplx = is_complex(lo), hi_cmplx = is_complex(lo);
+            return lo_cmplx || hi_cmplx ? new complex(
+                fn.interval(lo_cmplx ? lo.re : lo, hi_cmplx ? hi.re : hi),
+                fn.interval(lo_cmplx ? lo.im : lo, hi_cmplx ? hi.im : hi)
+            ) : fn.interval(lo, hi);
+        });
+    }
     var QT = schur(A, true, "complex"),
         Q = QT[0], T = QT[1];
     return mul(mul(Q, logm_tri(T, stat)), ctranspose(Q));
 }
 fn.logm = varargout(function(nargout, A) {
     var logA, stat = {err:0};
-    if (is_scalar(A))
+    if (is_scalar_or_interval(A))
     {
         logA = fn.log(A);
     }

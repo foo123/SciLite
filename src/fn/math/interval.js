@@ -387,7 +387,7 @@ interval.prototype = {
 function interval_common_dependency(i1, i2, o, expand1, expand2, depth)
 {
     //depth = depth || 0;
-    //if (depth > 10) return; // make it faster but less accurate
+    //if (depth > 10) return; // make it faster but less sharp
     expand2 = false !== expand2;
     expand1 = false !== expand1;
     o = o || 1;
@@ -503,8 +503,7 @@ intervalMath = {
         return new interval(J, I);
     },
     tan: function(i) {
-        var lo = realMath.tan(i.lo), hi = realMath.tan(i.hi);
-        return n_gt(lo, hi) ? new interval(hi, lo, [{i:i,o:-1}]) : new interval(lo, hi, [{i:i,o:1}]); // todo refine
+        return intervalMath.sin(i).div(intervalMath.cos(i));
     },
     sinh: function(i) {
         var lo = realMath.sinh(i.lo), hi = realMath.sinh(i.hi);
@@ -515,6 +514,7 @@ intervalMath = {
         return n_le(i.lo, O) && n_ge(i.hi, O) ? new interval(I, n_gt(lo, hi) ? lo : hi) : (n_gt(lo, hi) ? new interval(hi, lo, [{i:i,o:-1}]) : new interval(lo, hi, [{i:i,o:1}]));
     },
     tanh: function(i) {
+        //return intervalMath.sinh(i).div(intervalMath.cosh(i));
         var lo = realMath.tanh(i.lo), hi = realMath.tanh(i.hi);
         return n_gt(lo, hi) ? new interval(hi, lo, [{i:i,o:-1}]) : new interval(lo, hi, [{i:i,o:1}]);
     },
