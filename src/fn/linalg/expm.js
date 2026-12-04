@@ -31,7 +31,17 @@ function expm(A, with_neg)
         An = dotdiv(mul(A, An), __(i));
         expA = add(expA, An);
         if (with_neg) expA_neg = 0 > sgn ? sub(expA_neg, An) : add(expA_neg, An);
-        if ((i > 5) && n_le(max(max(fn.intsup(abs(An)))), tol)) break;
+        if (i > 5)
+        {
+            if (any(An, is_interval))
+            {
+                if (i > 7) break; // better check ??
+            }
+            else if (n_le(max(max(abs(An))), tol))
+            {
+                break;
+            }
+        }
     }
 
     // fast squaring

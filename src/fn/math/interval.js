@@ -540,6 +540,7 @@ intervalMath = {
 $_.intervalMath = intervalMath;
 $_.interval = interval;
 fn.interval = function(lo, hi) {
+    if (is_interval(lo)) return new interval(lo);
     lo = lo || 0;
     if (null == hi) hi = lo;
     if (!(is_num(lo) && is_num(hi))) not_supported("interval");

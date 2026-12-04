@@ -38,16 +38,15 @@ function roots(p)
     roots = array(d, function() {
         return new complex(scalar_add(lo, scalar_mul(scalar_sub(hi, lo), stdMath.random())), __(stdMath.random()*pi/2), 'polar');
     });
-    roots.forEach(reset);
 
     // root finding
     for (iter=1; iter<=5000; ++iter)
     {
         found = 0;
+        roots.forEach(reset); // else slow for intervals
         for (i=0; i<d; ++i)
         {
             ri = roots[i];
-            reset(ri); // slow for intervals
             px = p_x(ri);
             dpx = dp_x(ri);
             if (eq(dpx.re, O) && eq(dpx.im, O))
@@ -67,7 +66,14 @@ function roots(p)
                 if ((j !== i) && !(eq(ri.re, rj.re) && eq(ri.im, rj.im))) s = s.add((ri.sub(rj)).inv());
                 return s;
             }, zero))));
-            if (n_le(interval_mid(scalar_abs(offset.re)), epsilon) && n_le(interval_mid(scalar_abs(offset.im)), epsilon)) ++found;
+            if (is_interval(offset.re))
+            {
+                if (iter > d) ++found; // better check ??
+            }
+            else if (n_le(scalar_abs(offset.re), epsilon) && n_le(scalar_abs(offset.im), epsilon))
+            {
+                ++found;
+            }
             roots[i] = ri.sub(offset);
         }
         if (found === d) break;

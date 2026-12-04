@@ -331,6 +331,7 @@ complexMath = {
 $_.complexMath = complexMath;
 $_.complex = complex;
 fn.complex = function(re, im, type) {
+    if (is_complex(re)) return new complex(re);
     re = re || 0; im = im || 0;
     if (!((is_num(re) || is_interval(re)) && (is_num(im) || is_interval(im)))) not_supported("complex");
     return new complex(re, im, type);
