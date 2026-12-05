@@ -9,7 +9,7 @@ complex = function complex(re, im, type) {
     }
     else
     {
-        im = im || 0;
+        if (null == im) im = 0;
         if (is_interval(re) && !is_interval(im)) im = new interval(im);
         else if (is_interval(im) && !is_interval(re)) re = new interval(re);
         if ('polar' === type)
@@ -332,7 +332,8 @@ $_.complexMath = complexMath;
 $_.complex = complex;
 fn.complex = function(re, im, type) {
     if (is_complex(re)) return new complex(re);
-    re = re || 0; im = im || 0;
+    if (null == re) re = 0;
+    if (null == im) im = 0;
     if (!((is_num(re) || is_interval(re)) && (is_num(im) || is_interval(im)))) not_supported("complex");
     return new complex(re, im, type);
 };

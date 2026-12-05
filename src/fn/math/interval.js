@@ -9,7 +9,7 @@ interval = function interval(lo, hi, $deps) {
     }
     else
     {
-        lo = lo || 0;
+        if (null == lo) lo = 0;
         if (null == hi) hi = lo;
         self.lo = lo;
         self.hi = hi;
@@ -50,7 +50,7 @@ interval.prototype = {
         var self = this;
         if (null == self._sgn)
         {
-            self._sgn = new interval(scalar_sign(self.lo), scalar_sign(self.hi));
+            self._sgn = new interval(realMath.sign(self.lo), realMath.sign(self.hi));
         }
         return self._sgn;
     },
@@ -78,7 +78,7 @@ interval.prototype = {
         var self = this;
         if (null == self._i)
         {
-            if (le(self.lo, O) && ge(self.hi, O))
+            if (n_le(self.lo, O) && n_ge(self.hi, O))
             {
                 self._i = new interval(-inf, inf, [{i:self,o:1}]);
                 //self._i._i = new interval(O, O);
@@ -215,9 +215,9 @@ interval.prototype = {
             hi = max([c, d]);
             dep = [];
             if (n_eq(lo, a) && n_eq(hi, d)) dep.push({i:self,o:1});
-            else if (n_eq(lo, b) && n_eq(hi, c)) dep.push({i:self,o:-1});
+            else if (n_eq(hi, c) && n_eq(lo, b)) dep.push({i:self,o:-1});
             if (n_eq(lo, b) && n_eq(hi, d)) dep.push({i:other,o:1});
-            else if (n_eq(lo, a) && n_eq(hi, c)) dep.push({i:other,o:-1});
+            else if (n_eq(hi, c) && n_eq(lo, a)) dep.push({i:other,o:-1});
             return new interval(lo, hi, dep.length ? dep : null);
         }
     },
@@ -347,10 +347,10 @@ interval.prototype = {
             lo = min([a,b,c,d]);
             hi = max([a,b,c,d]);
             dep = [];
-            if (n_eq(lo, a) && n_eq(hi, d)) dep.push({i:self,o:1});
-            else if (n_eq(lo, b) && n_eq(hi, c)) dep.push({i:self,o:-1});
-            if (n_eq(lo, a) && n_eq(hi, c)) dep.push({i:other,o:1});
-            else if (n_eq(lo, b) && n_eq(hi, d)) dep.push({i:other,o:-1});
+            if ((n_eq(lo, a) || n_eq(lo, c)) && (n_eq(hi, b) || n_eq(hi, d))) dep.push({i:self,o:1});
+            else if ((n_eq(hi, a) || n_eq(hi, c)) && (n_eq(lo, b) || n_eq(lo, d))) dep.push({i:self,o:-1});
+            if ((n_eq(lo, a) || n_eq(lo, d)) && (n_eq(hi, b) || n_eq(hi, c))) dep.push({i:other,o:1});
+            else if ((n_eq(hi, a) || n_eq(hi, d)) && (n_eq(lo, b) || n_eq(lo, c))) dep.push({i:other,o:-1});
             /*if (n_le(self.lo, O) && n_ge(self.hi, O))
             {
                 if (n_lt(other.lo, O))
@@ -541,7 +541,7 @@ $_.intervalMath = intervalMath;
 $_.interval = interval;
 fn.interval = function(lo, hi) {
     if (is_interval(lo)) return new interval(lo);
-    lo = lo || 0;
+    if (null == lo) lo = 0;
     if (null == hi) hi = lo;
     if (!(is_num(lo) && is_num(hi))) not_supported("interval");
     return n_gt(lo, hi) ? new interval(hi, lo) : new interval(lo, hi);

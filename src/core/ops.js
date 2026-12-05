@@ -798,6 +798,7 @@ function scalar_pow(a, b)
     else if (is_complex(a) && is_scalar_or_interval(b)) return a.pow(b);
     else if (is_complex(b) && is_scalar_or_interval(a)) return (new complex(a, O)).pow(b);
     else if (is_interval(a) && is_scalar_or_interval(b)) return a.pow(b);
+    else if (is_interval(b) && is_scalar_or_interval(a)) return (new interval(a, a)).pow(b);
     return nan;
 }
 $_.spow = scalar_pow;
